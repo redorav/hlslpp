@@ -1146,7 +1146,7 @@ hlslpp_inline void _hlslpp_load2_epi32(n128i& dst, const int32_t* src)
 
 hlslpp_inline void _hlslpp_load3_epi32(n128i& dst, const int32_t* src)
 {
-	dst = _mm_castps_si128(_mm_movelh_ps(_mm_castsi128_ps(_mm_loadl_epi64((__m128i*)src)), _mm_load_ss((float*) + 2)));
+	dst = _mm_castps_si128(_mm_movelh_ps(_mm_castsi128_ps(_mm_loadl_epi64((__m128i*)src)), _mm_load_ss((float*)src + 2)));
 }
 
 hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
