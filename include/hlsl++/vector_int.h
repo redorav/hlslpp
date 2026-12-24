@@ -32,15 +32,15 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n128i _hlslpp_dot2_epi32(n128i x, n128i y)
 	{
-		n128i multi  = _hlslpp_mul_epi32(x, y); // Multiply components together
+		n128i multi  = _hlslpp_mul_epi32(x, y);                               // Multiply components
 		n128i shuf1  = _hlslpp_perm_epi32(multi, MaskY, MaskY, MaskY, MaskY); // Move y into x
-		n128i result = _hlslpp_add_epi32(shuf1, multi); // Contains x+y, _, _, _
+		n128i result = _hlslpp_add_epi32(shuf1, multi);                       // Contains x+y, _, _, _
 		return result;
 	}
 
 	hlslpp_inline n128i _hlslpp_dot3_epi32(n128i x, n128i y)
 	{
-		n128i multi  = _hlslpp_mul_epi32(x, y);         // Multiply components together
+		n128i multi  = _hlslpp_mul_epi32(x, y);         // Multiply components
 		n128i shuf1  = _hlslpp_perm_yyyy_epi32(multi);  // Move y into x
 		n128i add1   = _hlslpp_add_epi32(shuf1, multi); // Contains x+y, _, _, _
 		n128i shuf2  = _hlslpp_perm_zzzz_epi32(multi);  // Move z into x
@@ -50,11 +50,11 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n128i _hlslpp_dot4_epi32(n128i x, n128i y)
 	{
-		n128i multi  = _hlslpp_mul_epi32(x, y);         // Multiply components together
-		n128i shuf1  = _hlslpp_perm_epi32(multi, MaskY, MaskX, MaskW, MaskX);  // Move y into x and w into z (ignore the rest)
-		n128i add1   = _hlslpp_add_epi32(shuf1, multi); // Contains x+y, _, z+w, _
-		n128i shuf2  = _hlslpp_perm_zzzz_epi32(multi);  // Move z+w into x
-		n128i result = _hlslpp_add_epi32(add1, shuf2);  // Contains x+y+z+w, _, _, _
+		n128i multi  = _hlslpp_mul_epi32(x, y);                               // Multiply components
+		n128i shuf1  = _hlslpp_perm_epi32(multi, MaskY, MaskX, MaskW, MaskX); // Move y into x and w into z (ignore the rest)
+		n128i add1   = _hlslpp_add_epi32(shuf1, multi);                       // Contains x+y, _, z+w, _
+		n128i shuf2  = _hlslpp_perm_zzzz_epi32(add1);                         // Move z+w into x
+		n128i result = _hlslpp_add_epi32(add1, shuf2);                        // Contains x+y+z+w, _, _, _
 		return result;
 	}
 
