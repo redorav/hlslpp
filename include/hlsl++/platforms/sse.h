@@ -235,7 +235,6 @@ namespace hlslpp
 	{
 #if defined(__AVX__)
 		return _mm_permute_ps((x), HLSLPP_SHUFFLE_MASK(X, Y, Z, W));
-		
 #else
 		return _mm_shuffle_ps(x, x, HLSLPP_SHUFFLE_MASK(X, Y, Z, W));
 #endif
