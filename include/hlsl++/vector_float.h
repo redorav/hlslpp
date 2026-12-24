@@ -1215,6 +1215,34 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 
 	template<int X> hlslpp_inline_nodiscard float1 operator - (const swizzle1<X>& s) { return -float1(s); }
 
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) clamp(const float1& f1, const float1& f2, T a) { return clamp(f1, f2, float1(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) clamp(const float1& f1, T f2, const float1& a) { return clamp(f1, float1(f2), a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) clamp(T f1, const float1& f2, const float1& a) { return clamp(float1(f1), f2, a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) clamp(const float1& f1, T f2, T a) { return clamp(f1, float1(f2), float1(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) clamp(T f1, const float1& f2, T a) { return clamp(float1(f1), f2, float1(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) clamp(T f1, T f2, const float1& a) { return clamp(float1(f1), float1(f2), a); }
+
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float2) clamp(const float2& f1, const float2& f2, T a) { return clamp(f1, f2, float2(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float2) clamp(const float2& f1, T f2, const float2& a) { return clamp(f1, float2(f2), a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float2) clamp(T f1, const float2& f2, const float2& a) { return clamp(float2(f1), f2, a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float2) clamp(const float2& f1, T f2, T a) { return clamp(f1, float2(f2), float2(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float2) clamp(T f1, const float2& f2, T a) { return clamp(float2(f1), f2, float2(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float2) clamp(T f1, T f2, const float2& a) { return clamp(float2(f1), float2(f2), a); }
+
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float3) clamp(const float3& f1, const float3& f2, T a) { return clamp(f1, f2, float3(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float3) clamp(const float3& f1, T f2, const float3& a) { return clamp(f1, float3(f2), a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float3) clamp(T f1, const float3& f2, const float3& a) { return clamp(float3(f1), f2, a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float3) clamp(const float3& f1, T f2, T a) { return clamp(f1, float3(f2), float3(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float3) clamp(T f1, const float3& f2, T a) { return clamp(float3(f1), f2, float3(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float3) clamp(T f1, T f2, const float3& a) { return clamp(float3(f1), float3(f2), a); }
+
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float4) clamp(const float4& f1, const float4& f2, T a) { return clamp(f1, f2, float4(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float4) clamp(const float4& f1, T f2, const float4& a) { return clamp(f1, float4(f2), a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float4) clamp(T f1, const float4& f2, const float4& a) { return clamp(float4(f1), f2, a); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float4) clamp(const float4& f1, T f2, T a) { return clamp(f1, float4(f2), float4(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float4) clamp(T f1, const float4& f2, T a) { return clamp(float4(f1), f2, float4(a)); }
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float4) clamp(T f1, T f2, const float4& a) { return clamp(float4(f1), float4(f2), a); }
+
 	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) fmod(const float1& f1, T f2) { return fmod(f1, float1(f2)); }
 	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, float1) fmod(T f1, const float1& f2) { return fmod(float1(f1), f2); }
 
