@@ -517,7 +517,8 @@ hlslpp_inline void _hlslpp_load3x3_ps(n128& dst0, n128& dst1, n128& dst2, const 
 {
 	dst0 = vld1q_f32(src);
 	dst1 = vld1q_f32(src + 3);
-	dst2 = vld1q_f32(src + 6);
+	const n128 t = vld1q_f32(src + 5);
+	dst2 = vextq_f32(t, t, 1);
 }
 
 hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& dst3, const float* src)

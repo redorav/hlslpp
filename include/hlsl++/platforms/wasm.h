@@ -217,7 +217,7 @@ hlslpp_inline void _hlslpp_load3x3_ps(n128& dst0, n128& dst1, n128& dst2, const 
 {
 	dst0 = wasm_v128_load(src);
 	dst1 = wasm_v128_load(src + 3);
-	dst2 = wasm_v128_load(src + 6);
+	dst2 = _hlslpp_perm_ps(wasm_v128_load(src + 5), 1, 2, 3, 0);
 }
 
 hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& dst3, const float* src)

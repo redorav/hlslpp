@@ -310,7 +310,6 @@ hlslpp_inline void _hlslpp_load1_ps(n128& dst, const float* src)
 	dst = __lvlx(src, 0);
 }
 
-// http://fastcpp.blogspot.com/2011/03/loading-3d-vector-into-sse-register.html
 hlslpp_inline void _hlslpp_load2_ps(n128& dst, const float* src)
 {
 	dst = __lvlx(src, 0);
@@ -330,7 +329,7 @@ hlslpp_inline void _hlslpp_load3x3_ps(n128& dst0, n128& dst1, n128& dst2, const 
 {
 	dst0 = __vor(__lvlx(src + 0, 0), __lvrx(src + 0, 16));
 	dst1 = __vor(__lvlx(src + 3, 0), __lvrx(src + 3, 16));
-	dst2 = __vor(__lvlx(src + 6, 0), __lvrx(src + 6, 16));
+	dst2 = _hlslpp_perm_ps(__vor(__lvlx(src + 5, 0), __lvrx(src + 5, 16)), 1, 2, 3, 0);
 }
 
 hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& dst3, const float* src)
