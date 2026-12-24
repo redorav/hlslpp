@@ -892,14 +892,14 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline void store(float* dst, const float3x2& src)
 	{
-		_hlslpp_store4_ps(dst, _hlslpp_unpacklo_ps(src.vec0, src.vec1));
-		_hlslpp_store2_ps(dst, _hlslpp_unpackhi_ps(src.vec0, src.vec1));
+		_hlslpp_store4_ps(dst + 0, _hlslpp_unpacklo_ps(src.vec0, src.vec1));
+		_hlslpp_store2_ps(dst + 4, _hlslpp_unpackhi_ps(src.vec0, src.vec1));
 	}
 
 	hlslpp_inline void store(float* dst, const float4x2& src)
 	{
-		_hlslpp_store4_ps(dst, _hlslpp_unpacklo_ps(src.vec0, src.vec1));
-		_hlslpp_store4_ps(dst, _hlslpp_unpackhi_ps(src.vec0, src.vec1));
+		_hlslpp_store4_ps(dst + 0, _hlslpp_unpacklo_ps(src.vec0, src.vec1));
+		_hlslpp_store4_ps(dst + 4, _hlslpp_unpackhi_ps(src.vec0, src.vec1));
 	}
 
 	hlslpp_inline void store(float* dst, const float3x3& src)
@@ -909,7 +909,7 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline void store(float* dst, const float3x4& src)
 	{
-		_hlslpp_store4_ps(dst, src.vec0);
+		_hlslpp_store4_ps(dst + 0, src.vec0);
 		_hlslpp_store4_ps(dst + 4, src.vec1);
 		_hlslpp_store4_ps(dst + 8, src.vec2);
 	}
