@@ -1810,7 +1810,7 @@ hlslpp_inline void _hlslpp256_store4_pd(double* dst, n256d src)
 
 hlslpp_inline void _hlslpp256_load3_pd(n256d& dst, const double* src)
 {
-	dst = _mm256_loadu_pd(src);
+	dst = _mm256_maskload_pd(src, _mm256_set_epi64x(0, -1, -1, -1));
 }
 
 hlslpp_inline void _hlslpp256_load4_pd(n256d& dst, const double* src)
