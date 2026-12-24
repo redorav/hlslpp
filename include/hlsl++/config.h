@@ -69,14 +69,14 @@
 	#define hlslpp_inline __forceinline
 
 	#define HLSLPP_WARNING_ANONYMOUS_STRUCT_UNION_BEGIN \
-	__pragma(warning(push)) \
-	__pragma(warning(disable : 4201))
+		__pragma(warning(push)) \
+		__pragma(warning(disable : 4201))
 
 	#define HLSLPP_WARNING_ANONYMOUS_STRUCT_UNION_END __pragma(warning(pop))
 
 	#define HLSLPP_WARNING_POTENTIAL_DIVIDE_BY_0_BEGIN \
-	__pragma(warning(push)) \
-	__pragma(warning(disable : 4723))
+		__pragma(warning(push)) \
+		__pragma(warning(disable : 4723))
 
 	#define HLSLPP_WARNING_POTENTIAL_DIVIDE_BY_0_END __pragma(warning(pop))
 
@@ -93,8 +93,8 @@
 	// in older versions where it gets compile time validated even though it won't ever run
 	#if defined(__cpp_if_constexpr)
 
-	#define HLSLPP_WARNING_INVALID_SHUFFLE_BEGIN
-	#define HLSLPP_WARNING_INVALID_SHUFFLE_END
+		#define HLSLPP_WARNING_INVALID_SHUFFLE_BEGIN
+		#define HLSLPP_WARNING_INVALID_SHUFFLE_END
 
 	#else
 
@@ -120,11 +120,17 @@
 #define hlslpp_inline_nodiscard hlslpp_nodiscard hlslpp_inline
 
 #if HLSLPP_CPPVERSION >= 201103L
+
+	#define HLSLPP_AGGREGATE_INITIALIZATION
+
 	#define hlslpp_constructor_delete = delete
 	#define hlslpp_constructor_default = default
+	
 #else
+
 	#define hlslpp_constructor_delete
 	#define hlslpp_constructor_default {}
+
 #endif
 
 // Versions previous to VS2015 need special attention

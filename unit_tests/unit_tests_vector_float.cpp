@@ -187,6 +187,24 @@ void RunUnitTestsVectorFloat()
 
 	hlslpp_unit::EndTest();
 
+#if defined(HLSLPP_AGGREGATE_INITIALIZATION)
+	hlslpp_unit::BeginTest("Braced Initialization");
+	{
+		float1 vbraced1 = { f1 };             hlslpp_check(eq(vbraced1, f1));
+		vbraced1.x = {};                      hlslpp_check(eq(vbraced1, 0.0f));
+
+		float2 vbraced2 = { f1, f2 };         hlslpp_check(eq(vbraced2, f1, f2));
+		vbraced2.y = {};                      hlslpp_check(eq(vbraced2, f1, 0.0f));
+
+		float3 vbraced3 = { f1, f2, f3 };     hlslpp_check(eq(vbraced3, f1, f2, f3));
+		vbraced3.xz = {};                     hlslpp_check(eq(vbraced3, 0.0f, f2, 0.0f));
+
+		float4 vbraced4 = { f1, f2, f3, f4 }; hlslpp_check(eq(vbraced4, f1, f2, f3, f4));
+		vbraced4.xwy = {};                    hlslpp_check(eq(vbraced4.xzy, 0.0f, 0.0f, f3, 0.0f));
+	}
+	hlslpp_unit::EndTest();
+#endif
+
 	hlslpp_unit::BeginTest("Float Stomping Tests (Writing One Variable Stomping Others)");
 	{
 		vassign2 = float2(f1, f2);

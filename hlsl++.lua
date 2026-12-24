@@ -24,6 +24,8 @@ PlatformARM64 			= "MSVC ARM64"
 
 PlatformWSL64GCC		= 'Linux 64 GCC'
 PlatformWSL64Clang		= 'Linux 64 Clang'
+PlatformWSL64GCCAVX2	= 'Linux 64 GCC AVX2'
+PlatformWSL64ClangAVX2	= 'Linux 64 Clang AVX2'
 
 PlatformAndroidARM 		= "Android ARM"
 PlatformAndroidARM64 	= "Android ARM64"
@@ -123,7 +125,9 @@ workspace("hlsl++")
 			PlatformLLVM32SSE2, 
 			
 			PlatformWSL64GCC,
+			PlatformWSL64GCCAVX2,
 			PlatformWSL64Clang,
+			PlatformWSL64ClangAVX2,
 
 			Platform360,
 		}
@@ -228,7 +232,7 @@ workspace("hlsl++")
 			linkoptions { "-lm" } -- Link against the standard math library
 			handleAndroidWarnings()
 			
-		filter { 'platforms:'..PlatformWSL64GCC..' or '..PlatformWSL64Clang}
+		filter { 'platforms:'..PlatformWSL64GCC..'*'..' or '..PlatformWSL64Clang..'*' }
 			system('linux')
 			architecture('x64')
 			
@@ -239,10 +243,13 @@ workspace("hlsl++")
 			remoteprojectdir("$(RemoteRootDir)")
 			remotedeploydir("$(RemoteRootDir)")
 			
-		filter { 'platforms:'..PlatformWSL64GCC}
+		filter { 'platforms:'..PlatformWSL64GCCAVX2..' or '..PlatformWSL64ClangAVX2 }
+			buildoptions { "-mavx2" }
+			
+		filter { 'platforms:'..PlatformWSL64GCC..'*'}
 			toolset('gcc-wsl2')
 			
-		filter { 'platforms:'..PlatformWSL64Clang}
+		filter { 'platforms:'..PlatformWSL64Clang..'*'}
 			toolset('clang-wsl2')
 			
 		filter { "platforms:"..Platform360 }
