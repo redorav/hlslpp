@@ -200,7 +200,7 @@ void RunUnitTestsVectorFloat()
 		vbraced3.xz = {};                     hlslpp_check(eq(vbraced3, 0.0f, f2, 0.0f));
 
 		float4 vbraced4 = { f1, f2, f3, f4 }; hlslpp_check(eq(vbraced4, f1, f2, f3, f4));
-		vbraced4.xwy = {};                    hlslpp_check(eq(vbraced4.xzy, 0.0f, 0.0f, f3, 0.0f));
+		vbraced4.xwy = {};                    hlslpp_check(eq(vbraced4, 0.0f, 0.0f, f3, 0.0f));
 	}
 	hlslpp_unit::EndTest();
 #endif
