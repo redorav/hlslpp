@@ -272,12 +272,12 @@ hlslpp_inline n128 _hlslpp_dot4_ps(n128 x, n128 y)
 		//n128 result = _mm_hadd_ps(h1, h1); // Add twice
 	
 	#else
-	
-		n128 mul    = _mm_mul_ps(x, y);                  // Multiply components
-		n128 shuf   = _hlslpp_perm_ps(mul, 1, 0, 3, 0);  // Move y into x, and w into z (ignore the rest)
-		n128 add    = _mm_add_ps(shuf, mul);             // Contains x+y, _, z+w, _
-		shuf        = _mm_movehl_ps(shuf, add);          // Move (z + w) into x
-		n128 result = _mm_add_ss(add, shuf);             // Contains x+y+z+w, _, _, _
+
+		n128 multi  = _mm_mul_ps(x, y);                   // Multiply components
+		n128 shuf1  = _hlslpp_perm_ps(multi, 1, 0, 3, 0); // Move y into x and w into z (ignore the rest)
+		n128 add1   = _mm_add_ps(shuf1, multi);           // Contains x+y, _, z+w, _
+		n128 shuf2  = _mm_movehl_ps(shuf1, add1);         // Move (z + w) into x
+		n128 result = _mm_add_ss(add1, shuf2);            // Contains x+y+z+w, _, _, _
 	
 	#endif
 
