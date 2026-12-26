@@ -156,13 +156,18 @@
 	</Type>
 	
 	<Type Name="hlslpp::half">
-		<Intrinsic Name="cast_utof" Expression="*((float*)&amp;u)"> <Parameter Name="u" Type="unsigned long"/> </Intrinsic>
-		<Intrinsic Name="cast_ftou" Expression="*((unsigned long*)&amp;f)"> <Parameter Name="f" Type="float"/> </Intrinsic>		
-		<Intrinsic Name="e" Expression="(binary_value &amp; 0x7C00) &gt;&gt; 10"/>
-		<Intrinsic Name="m" Expression="(binary_value &amp; 0x03FF) &lt;&lt; 13"/>
-		<Intrinsic Name="p" Expression="cast_ftou((float)u) &gt;&gt; 23"> <Parameter Name="u" Type="unsigned long"/> </Intrinsic>
-		<Intrinsic Name="v" Expression="p(m())"/>		
-		<DisplayString>[short = {cast_utof((binary_value &amp; 0x8000) &lt;&lt; 16 | (e() != 0) * ((e() + 112) &lt;&lt; 23 | m()) | ((e() == 0) &amp; (m() != 0)) * ((v() - 37) &lt;&lt; 23 | ((m() &lt;&lt; (150 - v())) &amp; 0x007FE000)))}]</DisplayString>
+		<Intrinsic Name="exponent" Expression="(binary_value &gt;&gt; 10) &amp; 0x1F"/>
+		<Intrinsic Name="mantissa" Expression="binary_value &amp; 0x03FF"/>
+		<Intrinsic Name="signed_unit" Expression="((binary_value &amp; 0x8000) ? -1.0f : 1.0f) / (1 &lt;&lt; 24)"/>
+
+		<DisplayString Condition="binary_value == 0x7C00">inf</DisplayString>
+		<DisplayString Condition="binary_value == 0xFC00">-inf</DisplayString>
+		<DisplayString Condition="exponent() == 31 &amp;&amp; (binary_value &amp; 0x8000) == 0">nan</DisplayString>
+		<DisplayString Condition="exponent() == 31 &amp;&amp; (binary_value &amp; 0x8000) != 0">-nan</DisplayString>
+		<DisplayString Condition="binary_value == 0x0000">0.0</DisplayString>
+		<DisplayString Condition="binary_value == 0x8000">-0.0</DisplayString>
+		<DisplayString Condition="exponent() == 0">{signed_unit() * mantissa()}#DEN</DisplayString>
+		<DisplayString>{signed_unit() * (1024 + mantissa()) * (1 &lt;&lt; (exponent() - 1))}</DisplayString>
 	</Type>
 
 	<Type Name="hlslpp::swizzle1&lt;0&gt;"> <DisplayString Optional="true">{{ {((float*)(&amp;vec))[0]} }}</DisplayString></Type>
