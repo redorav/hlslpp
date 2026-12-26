@@ -77,11 +77,20 @@ hlslpp_module_export namespace hlslpp
 
 		n256 p;
 		// Minimax polynomial fit of log2(x)/(x - 1), for x in range [1, 2[
+#if defined(__FMA__)
+		n256 m2 = _hlslpp256_mul_ps(m, m);
+		n256 m4 = _hlslpp256_mul_ps(m2, m2);
+		n256 p0 = _hlslpp256_madd_ps(m, log2_c1, log2_c0);
+		n256 p1 = _hlslpp256_madd_ps(m, log2_c3, log2_c2);
+		n256 p2 = _hlslpp256_madd_ps(m, log2_c5, log2_c4);
+		p       = _hlslpp256_madd_ps(m4, p2, _hlslpp256_madd_ps(m2, p1, p0));
+#else
 		p = _hlslpp256_madd_ps(m, log2_c5, log2_c4);
 		p = _hlslpp256_madd_ps(m, p, log2_c3);
 		p = _hlslpp256_madd_ps(m, p, log2_c2);
 		p = _hlslpp256_madd_ps(m, p, log2_c1);
 		p = _hlslpp256_madd_ps(m, p, log2_c0);
+#endif
 
 		// This effectively increases the polynomial degree by one, but ensures that log2(1) == 0
 		p = _hlslpp256_mul_ps(p, _hlslpp256_sub_ps(m, f8_1));
@@ -101,14 +110,12 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n256 _hlslpp256_log10_ps(n256 x)
 	{
-		const n256 invlog_2_10 = _hlslpp256_div_ps(f8_1, _hlslpp256_log2_ps(f8_10));
-		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), invlog_2_10);
+		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), f8_invlog210);
 	}
 
 	hlslpp_inline n256 _hlslpp256_log_ps(n256 x)
 	{
-		const n256 invlog_2_e = _hlslpp256_div_ps(f8_1, _hlslpp256_log2_ps(f8_e));
-		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), invlog_2_e);
+		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), f8_invlog2e);
 	}
 
 	// See http://jrfonseca.blogspot.co.uk/2008/09/fast-sse2-pow-tables-or-polynomials.html for derivation
@@ -142,19 +149,27 @@ hlslpp_module_export namespace hlslpp
 		expipart = _hlslpp256_castsi256_ps(_hlslpp256_slli_epi32(_hlslpp256_add_epi32(ipart, exp2_127i), 23));
 
 		// Minimax polynomial fit of 2^x, in range [-0.5, 0.5[
+#if defined(__FMA__)
+		n256 f2  = _hlslpp256_mul_ps(fpart, fpart);
+		n256 f4  = _hlslpp256_mul_ps(f2, f2);
+		n256 e0  = _hlslpp256_madd_ps(fpart, exp2_c1, exp2_c0);
+		n256 e1  = _hlslpp256_madd_ps(fpart, exp2_c3, exp2_c2);
+		n256 e2  = _hlslpp256_madd_ps(fpart, exp2_c5, exp2_c4);
+		expfpart = _hlslpp256_madd_ps(f4, e2, _hlslpp256_madd_ps(f2, e1, e0));
+#else
 		expfpart = _hlslpp256_madd_ps(fpart, exp2_c5, exp2_c4);
 		expfpart = _hlslpp256_madd_ps(fpart, expfpart, exp2_c3);
 		expfpart = _hlslpp256_madd_ps(fpart, expfpart, exp2_c2);
 		expfpart = _hlslpp256_madd_ps(fpart, expfpart, exp2_c1);
 		expfpart = _hlslpp256_madd_ps(fpart, expfpart, exp2_c0);
+#endif
 
 		return _hlslpp256_mul_ps(expipart, expfpart);
 	}
 
 	hlslpp_inline n256 _hlslpp256_exp_ps(n256 x)
 	{
-		const n256 log_2_e = _hlslpp256_log2_ps(f8_e);
-		return _hlslpp256_exp2_ps(_hlslpp256_mul_ps(x, log_2_e));
+		return _hlslpp256_exp2_ps(_hlslpp256_mul_ps(x, f8_log2e));
 	}
 
 	// https://www.khronos.org/registry/OpenGL-Refpages/gl4/html/smoothstep.xhtml

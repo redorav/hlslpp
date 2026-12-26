@@ -18,6 +18,9 @@ hlslpp_module_export namespace hlslpp
 	const n128 f4_3           = _hlslpp_set1_ps(3.0f);
 	const n128 f4_10          = _hlslpp_set1_ps(10.0f);
 	const n128 f4_e           = _hlslpp_set1_ps(2.718281828f);
+	const n128 f4_log2e       = _hlslpp_set1_ps(1.44269504088896340736f); // log2(e)
+	const n128 f4_invlog2e    = _hlslpp_set1_ps(0.69314718055994530942f); // 1 / log2(e) = ln(2)
+	const n128 f4_invlog210   = _hlslpp_set1_ps(0.30102999566398119521f); // 1 / log2(10) = log10(2)
 
 	const n128 f4_pi          = _hlslpp_set1_ps(3.14159265f);  // pi
 	const n128 f4_minusPi     = _hlslpp_set1_ps(-3.14159265f); // -pi
@@ -73,6 +76,9 @@ hlslpp_module_export namespace hlslpp
 	const n256 f8_3           = _hlslpp256_set1_ps(3.0f);
 	const n256 f8_10          = _hlslpp256_set1_ps(10.0f);
 	const n256 f8_e           = _hlslpp256_set1_ps(2.718281828f);
+	const n256 f8_log2e       = _hlslpp256_set1_ps(1.44269504088896340736f); // log2(e)
+	const n256 f8_invlog2e    = _hlslpp256_set1_ps(0.69314718055994530942f); // 1 / log2(e) = ln(2)
+	const n256 f8_invlog210   = _hlslpp256_set1_ps(0.30102999566398119521f); // 1 / log2(10) = log10(2)
 
 	const n256 f8_pi          = _hlslpp256_set1_ps(3.14159265f);  // pi
 	const n256 f8_minusPi     = _hlslpp256_set1_ps(-3.14159265f); // -pi
