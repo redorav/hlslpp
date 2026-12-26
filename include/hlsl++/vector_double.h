@@ -1011,7 +1011,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 #endif
 	}
 
-	hlslpp_inline_nodiscard double1 length(const double1& f) { return f; }
+	hlslpp_inline_nodiscard double1 length(const double1& f) { return double1(_hlslpp_abs_pd(f.vec)); }
 	hlslpp_inline_nodiscard double1 length(const double2& f) { return double1(_hlslpp_sqrt_pd(_hlslpp_dot2_pd(f.vec, f.vec))); }
 	hlslpp_inline_nodiscard double1 length(const double3& f)
 	{

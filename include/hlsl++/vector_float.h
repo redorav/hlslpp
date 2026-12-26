@@ -1009,7 +1009,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	hlslpp_inline_nodiscard float3 isnan(const float3& f) { return float3(_hlslpp_and_ps(_hlslpp_isnan_ps(f.vec), f4_1)); }
 	hlslpp_inline_nodiscard float4 isnan(const float4& f) { return float4(_hlslpp_and_ps(_hlslpp_isnan_ps(f.vec), f4_1)); }
 
-	hlslpp_inline_nodiscard float1 length(const float1& f) { return f; }
+	hlslpp_inline_nodiscard float1 length(const float1& f) { return float1(_hlslpp_abs_ps(f.vec)); }
 	hlslpp_inline_nodiscard float1 length(const float2& f) { return float1(_hlslpp_sqrt_ps(_hlslpp_dot2_ps(f.vec, f.vec))); }
 	hlslpp_inline_nodiscard float1 length(const float3& f) { return float1(_hlslpp_sqrt_ps(_hlslpp_dot3_ps(f.vec, f.vec))); }
 	hlslpp_inline_nodiscard float1 length(const float4& f) { return float1(_hlslpp_sqrt_ps(_hlslpp_dot4_ps(f.vec, f.vec))); }
