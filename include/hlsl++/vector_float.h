@@ -134,7 +134,7 @@ hlslpp_module_export namespace hlslpp
 		result = _hlslpp_sel_ps(result, f4_minusinf, ltminus127);
 
 		// Check for negative values and return NaN
-		n128 lt0 = _hlslpp_cmplt_ps(x, f4_0);
+		n128 lt0 = _hlslpp_cmplt_ps(x, _hlslpp_setzero_ps());
 		result = _hlslpp_sel_ps(result, f4_NaN, lt0);
 
 		return result;
@@ -317,7 +317,7 @@ hlslpp_module_export namespace hlslpp
 
 		// We use the trigonometric identity acos(x) = pi - acos(-x) to mirror [0, 1]
 		// into the [-1, 0] range
-		n128 ltZero = _hlslpp_cmplt_ps(x, f4_0);
+		n128 ltZero = _hlslpp_cmplt_ps(x, _hlslpp_setzero_ps());
 		x = _hlslpp_sel_ps(x, _hlslpp_neg_ps(x), ltZero);
 
 		n128 sqrt1minusx = _hlslpp_sqrt_ps(_hlslpp_sub_ps(f4_1, x));
@@ -354,7 +354,7 @@ hlslpp_module_export namespace hlslpp
 		const n128 asinacos_c5 = _hlslpp_set1_ps(-4.360132611e-3f);
 
 		// We use the trigonometric identity asin(x) = -asin(-x) to mirror [0, 1] into the [-1, 0] range
-		n128 ltZero = _hlslpp_cmplt_ps(x, f4_0);
+		n128 ltZero = _hlslpp_cmplt_ps(x, _hlslpp_setzero_ps());
 		x = _hlslpp_sel_ps(x, _hlslpp_neg_ps(x), ltZero);
 
 		n128 sqrt1minusx = _hlslpp_sqrt_ps(_hlslpp_sub_ps(f4_1, x));
