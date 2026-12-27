@@ -348,8 +348,8 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp_set_epi32(x, y, z, w)			__vcfpsxws(__vset(uint32_t(x), uint32_t(y), uint32_t(z), uint32_t(w)), 0)
 #define _hlslpp_setzero_epi32()					__vzero()
 
-#define _hlslpp_add_epi32(x, y)					__vaddsws((x), (y))
-#define _hlslpp_sub_epi32(x, y)					__vsubsws((x), (y))
+#define _hlslpp_add_epi32(x, y)					__vadduwm((x), (y))
+#define _hlslpp_sub_epi32(x, y)					__vsubuwm((x), (y))
 
 // VMX128 removed integer multiplication to make space for float multiplication, so cast, multiply and cast back
 #define _hlslpp_mul_epi32(x, y)					__vcfpsxws(__vmulfp(__vcsxwfp((x), 0), __vcsxwfp((y), 0)), 0)
@@ -473,8 +473,8 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_set_epu32(x, y, z, w)			__vcfpuxws(__vset(float(x), float(y), float(z), float(w)), 0)
 #define _hlslpp_setzero_epu32()					__vzero()
 
-#define _hlslpp_add_epu32(x, y)					__vadduws((x), (y))
-#define _hlslpp_sub_epu32(x, y)					__vsubuws((x), (y))
+#define _hlslpp_add_epu32(x, y)					__vadduwm((x), (y))
+#define _hlslpp_sub_epu32(x, y)					__vsubuwm((x), (y))
 
 #define _hlslpp_mul_epu32(x, y)					__vcfpuxws(__vmulfp(__vcuxwfp((x), 0), __vcuxwfp((y), 0)), 0)
 
