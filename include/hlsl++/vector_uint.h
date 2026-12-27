@@ -58,48 +58,29 @@ hlslpp_module_export namespace hlslpp
 		return result;
 	}
 
-	// https://stackoverflow.com/questions/10439242/count-leading-zeroes-in-an-int32
+	// From the docs: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/firstbithigh
 	hlslpp_inline n128u _hlslpp_firstbithigh_epu32(const n128u u)
 	{
-		n128u r = u;
+		// Fill all bits below the highest set bit.
+		n128u r = _hlslpp_or_si128(u, _hlslpp_srli_epu32(u,  1));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r,  2));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r,  4));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r,  8));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r, 16));
 
-		// Populate right side with 1s
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r, 1)); // x |= x >> 1
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r, 2)); // x |= x >> 2
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r, 4)); // x |= x >> 4
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r, 8)); // x |= x >> 8
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r, 16)); // x |= x >> 16
-
-		// Count 1s
-		r = _hlslpp_countbits_epu32(r);
-
-		// Subtract number of 1s from 32 (maximum number of 1s)
-		r = _hlslpp_sub_epu32(_hlslpp_set1_epu32(32), _hlslpp_and_si128(r, u4_0x0000003f));
-
-		// Set a -1 (which is incidentally all 1s) if the input is 0. This matches hlsl behavior
-		return _hlslpp_or_si128(r, _hlslpp_cmpeq_epu32(u, _hlslpp_setzero_epu32()));
+		// Convert the bit count to a zero-based index. Zero wraps to 0xffffffff.
+		return _hlslpp_sub_epu32(_hlslpp_countbits_epu32(r), u4_1);
 	}
 
-	// Apply the inverse logic as with the leading zeroes, to count trailing zeroes
-	hlslpp_inline n128u _hlslpp_firstbitlow_epu32(n128u u)
+	// From the docs: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/firstbitlow
+	hlslpp_inline n128u _hlslpp_firstbitlow_epu32(const n128u u)
 	{
-		n128u r = u;
+		// Isolate the lowest set bit. Subtracting one sets every bit below it.
+		const n128u lowestBit = _hlslpp_and_si128(u, _hlslpp_sub_epu32(_hlslpp_setzero_epu32(), u));
+		const n128u lowerBits = _hlslpp_sub_epu32(lowestBit, u4_1);
 
-		// Populate left side with 1s
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epu32(r, 1)); // x |= x << 1
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epu32(r, 2)); // x |= x << 2
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epu32(r, 4)); // x |= x << 4
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epu32(r, 8)); // x |= x << 8
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epu32(r, 16)); // x |= x << 16
-
-		// Count 1s (using same method as countbits)
-		r = _hlslpp_countbits_epu32(r);
-
-		// Subtract number of 1s from 32 (maximum number of 1s)
-		r = _hlslpp_sub_epu32(_hlslpp_set1_epu32(32), _hlslpp_and_si128(r, u4_0x0000003f));
-
-		// Set a -1 (which is incidentally all 1s) if the input is 0. This matches hlsl behavior
-		return _hlslpp_or_si128(r, _hlslpp_cmpeq_epu32(u, _hlslpp_setzero_epu32()));
+		// Count the trailing zeros, returning 0xffffffff when no bit is set.
+		return _hlslpp_or_si128(_hlslpp_countbits_epu32(lowerBits), _hlslpp_cmpeq_epu32(u, _hlslpp_setzero_epu32()));
 	}
 
 	// https://stackoverflow.com/questions/21619397/reverse-all-bits-in-an-int-and-return-the-int

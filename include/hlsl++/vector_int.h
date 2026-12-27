@@ -58,48 +58,37 @@ hlslpp_module_export namespace hlslpp
 		return result;
 	}
 
-	// https://stackoverflow.com/questions/10439242/count-leading-zeroes-in-an-int32
+	// From the docs: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/firstbithigh
+	// Gets the location of the first set bit starting from the highest order bit and working downward
+	// For a negative signed integer, firstbithigh returns the position of the first bit set to 0
+	// If no matching bit is found, 0xFFFFFFFF (-1) is returned
 	hlslpp_inline n128i _hlslpp_firstbithigh_epi32(const n128i i)
 	{
-		n128i r = i;
+		// For negative inputs, HLSL searches for the highest zero bit
+		n128i r = _hlslpp_xor_si128(i, _hlslpp_cmplt_epi32(i, _hlslpp_setzero_epi32()));
 
-		// Populate right side with 1s
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  1)); // x |= x >> 1
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  2)); // x |= x >> 2
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  4)); // x |= x >> 4
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  8)); // x |= x >> 8
-		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r, 16)); // x |= x >> 16
-		
-		// Count 1s
-		r = _hlslpp_countbits_epi32(r);
+		// Fill all bits below the highest set bit.
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  1));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  2));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  4));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r,  8));
+		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r, 16));
 
-		// Subtract number of 1s from 32 (maximum number of 1s)
-		r = _hlslpp_sub_epi32(_hlslpp_set1_epi32(32), _hlslpp_and_si128(r, i4_0x0000003f));
-
-		// Set a -1 (which is incidentally all 1s) if the input is 0. This matches hlsl behavior
-		return _hlslpp_or_si128(r, _hlslpp_cmpeq_epi32(i, _hlslpp_setzero_epi32()));
+		// Convert the bit count to a zero-based index. Both 0 and -1 give a count of 0.
+		return _hlslpp_sub_epi32(_hlslpp_countbits_epi32(r), i4_1);
 	}
 
-	// Apply the inverse logic as with the leading zeroes, to count trailing zeroes
-	hlslpp_inline n128i _hlslpp_firstbitlow_epi32(n128i i)
+	// https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/firstbitlow
+	// Returns the location of the first set bit starting from the lowest order bit and working upward
+	// When no bit is set in the input, the return value is 0xFFFFFFFF
+	hlslpp_inline n128i _hlslpp_firstbitlow_epi32(const n128i i)
 	{
-		n128i r = i;
-		
-		// Populate left side with 1s
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epi32(r,  1)); // x |= x << 1
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epi32(r,  2)); // x |= x << 2
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epi32(r,  4)); // x |= x << 4
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epi32(r,  8)); // x |= x << 8
-		r = _hlslpp_or_si128(r, _hlslpp_slli_epi32(r, 16)); // x |= x << 16
+		// Isolate the lowest set bit. Subtracting one sets every bit below it.
+		const n128i lowestBit = _hlslpp_and_si128(i, _hlslpp_sub_epi32(_hlslpp_setzero_epi32(), i));
+		const n128i lowerBits = _hlslpp_sub_epi32(lowestBit, i4_1);
 
-		// Count 1s (using same method as countbits)
-		r = _hlslpp_countbits_epi32(r);
-
-		// Subtract number of 1s from 32 (maximum number of 1s)
-		r = _hlslpp_sub_epi32(_hlslpp_set1_epi32(32), _hlslpp_and_si128(r, i4_0x0000003f));
-
-		// Set a -1 (which is incidentally all 1s) if the input is 0. This matches hlsl behavior
-		return _hlslpp_or_si128(r, _hlslpp_cmpeq_epi32(i, _hlslpp_setzero_epi32()));
+		// Count the trailing zeros, returning -1 when no bit is set.
+		return _hlslpp_or_si128(_hlslpp_countbits_epi32(lowerBits), _hlslpp_cmpeq_epi32(i, _hlslpp_setzero_epi32()));
 	}
 
 	// https://stackoverflow.com/questions/21619397/reverse-all-bits-in-an-int-and-return-the-int
