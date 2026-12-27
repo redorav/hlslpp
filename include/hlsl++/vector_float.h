@@ -994,10 +994,10 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	hlslpp_inline_nodiscard float3 frac(const float3& f) { return float3(_hlslpp_frac_ps(f.vec)); }
 	hlslpp_inline_nodiscard float4 frac(const float4& f) { return float4(_hlslpp_frac_ps(f.vec)); }
 
-	hlslpp_inline_nodiscard float1 isfinite(const float1& f) { return float1(_hlslpp_andnot_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
-	hlslpp_inline_nodiscard float2 isfinite(const float2& f) { return float2(_hlslpp_andnot_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
-	hlslpp_inline_nodiscard float3 isfinite(const float3& f) { return float3(_hlslpp_andnot_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
-	hlslpp_inline_nodiscard float4 isfinite(const float4& f) { return float4(_hlslpp_andnot_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
+	hlslpp_inline_nodiscard float1 isfinite(const float1& f) { return float1(_hlslpp_and_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
+	hlslpp_inline_nodiscard float2 isfinite(const float2& f) { return float2(_hlslpp_and_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
+	hlslpp_inline_nodiscard float3 isfinite(const float3& f) { return float3(_hlslpp_and_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
+	hlslpp_inline_nodiscard float4 isfinite(const float4& f) { return float4(_hlslpp_and_ps(_hlslpp_isfinite_ps(f.vec), f4_1)); }
 
 	hlslpp_inline_nodiscard float1 isinf(const float1& f) { return float1(_hlslpp_and_ps(_hlslpp_isinf_ps(f.vec), f4_1)); }
 	hlslpp_inline_nodiscard float2 isinf(const float2& f) { return float2(_hlslpp_and_ps(_hlslpp_isinf_ps(f.vec), f4_1)); }
