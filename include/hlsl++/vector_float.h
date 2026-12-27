@@ -118,20 +118,11 @@ hlslpp_module_export namespace hlslpp
 
 		n128 p;
 		// Minimax polynomial fit of log2(x)/(x - 1), for x in range [1, 2[
-#if defined(__FMA__)
-		n128 m2 = _hlslpp_mul_ps(m, m);
-		n128 m4 = _hlslpp_mul_ps(m2, m2);
-		n128 p0 = _hlslpp_madd_ps(m, log2_c1, log2_c0);
-		n128 p1 = _hlslpp_madd_ps(m, log2_c3, log2_c2);
-		n128 p2 = _hlslpp_madd_ps(m, log2_c5, log2_c4);
-		p       = _hlslpp_madd_ps(m4, p2, _hlslpp_madd_ps(m2, p1, p0));
-#else
 		p = _hlslpp_madd_ps(m, log2_c5, log2_c4);
 		p = _hlslpp_madd_ps(m, p, log2_c3);
 		p = _hlslpp_madd_ps(m, p, log2_c2);
 		p = _hlslpp_madd_ps(m, p, log2_c1);
 		p = _hlslpp_madd_ps(m, p, log2_c0);
-#endif
 
 		// This effectively increases the polynomial degree by one, but ensures that log2(1) == 0
 		p = _hlslpp_mul_ps(p, _hlslpp_sub_ps(m, f4_1));
@@ -190,20 +181,11 @@ hlslpp_module_export namespace hlslpp
 		expipart = _hlslpp_castsi128_ps(_hlslpp_slli_epi32(_hlslpp_add_epi32(ipart, exp2_127i), 23));
 
 		// Minimax polynomial fit of 2^x, in range [-0.5, 0.5[
-#if defined(__FMA__)
-		n128 f2  = _hlslpp_mul_ps(fpart, fpart);
-		n128 f4  = _hlslpp_mul_ps(f2, f2);
-		n128 e0  = _hlslpp_madd_ps(fpart, exp2_c1, exp2_c0);
-		n128 e1  = _hlslpp_madd_ps(fpart, exp2_c3, exp2_c2);
-		n128 e2  = _hlslpp_madd_ps(fpart, exp2_c5, exp2_c4);
-		expfpart = _hlslpp_madd_ps(f4, e2, _hlslpp_madd_ps(f2, e1, e0));
-#else
 		expfpart = _hlslpp_madd_ps(fpart, exp2_c5, exp2_c4);
 		expfpart = _hlslpp_madd_ps(fpart, expfpart, exp2_c3);
 		expfpart = _hlslpp_madd_ps(fpart, expfpart, exp2_c2);
 		expfpart = _hlslpp_madd_ps(fpart, expfpart, exp2_c1);
 		expfpart = _hlslpp_madd_ps(fpart, expfpart, exp2_c0);
-#endif
 
 		return _hlslpp_mul_ps(expipart, expfpart);
 	}
