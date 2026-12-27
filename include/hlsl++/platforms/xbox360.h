@@ -344,8 +344,8 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 // Integer
 //--------
 
-#define _hlslpp_set1_epi32(x)					__vset1(uint32_t(x))
-#define _hlslpp_set_epi32(x, y, z, w)			__vset(uint32_t(x), uint32_t(y), uint32_t(z), uint32_t(w))
+#define _hlslpp_set1_epi32(x)					__vset1(int32_t(x))
+#define _hlslpp_set_epi32(x, y, z, w)			__vset(int32_t(x), int32_t(y), int32_t(z), int32_t(w))
 #define _hlslpp_setzero_epi32()					__vzero()
 
 #define _hlslpp_add_epi32(x, y)					__vadduwm((x), (y))
@@ -467,8 +467,8 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 // Unsigned Integer
 //-----------------
 
-#define _hlslpp_set1_epu32(x)					__vset1(float(x))
-#define _hlslpp_set_epu32(x, y, z, w)			__vset(float(x), float(y), float(z), float(w))
+#define _hlslpp_set1_epu32(x)					__vset1(uint32_t(x))
+#define _hlslpp_set_epu32(x, y, z, w)			__vset(uint32_t(x), uint32_t(y), uint32_t(z), uint32_t(w))
 #define _hlslpp_setzero_epu32()					__vzero()
 
 #define _hlslpp_add_epu32(x, y)					__vadduwm((x), (y))
