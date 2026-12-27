@@ -8,7 +8,6 @@ hlslpp_module_export namespace hlslpp
 	// Float Constants
 	//----------------
 
-	const n128 f4_0           = _hlslpp_set1_ps(0.0f);
 	const n128 f4_1           = _hlslpp_set1_ps(1.0f);
 	const n128 f4_minus1      = _hlslpp_set1_ps(-1.0f);
 	const n128 f4_05          = _hlslpp_set1_ps(0.5f);
