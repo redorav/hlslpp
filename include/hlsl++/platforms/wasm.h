@@ -266,7 +266,7 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp_blend_epi32(x, y, mask)			wasm_i32x4_shuffle((x), (y), (mask & 1) ? 4 : 0, ((mask >> 1) & 1) ? 5 : 1, ((mask >> 2) & 1) ? 6 : 2, ((mask >> 3) & 1) ? 7 : 3)
 
 #define _hlslpp_clamp_epi32(x, minx, maxx)		wasm_i32x4_max(wasm_i32x4_min((x), (maxx)), (minx))
-#define _hlslpp_sat_epi32(x)					wasm_i32x4_max(wasm_i32x4_min((x), i4_1), i4_0)
+#define _hlslpp_sat_epi32(x)					wasm_i32x4_max(wasm_i32x4_min((x), i4_1), _hlslpp_setzero_epi32())
 
 #define _hlslpp_and_si128(x, y)					wasm_v128_and((x), (y))
 #define _hlslpp_andnot_si128(x, y)				wasm_v128_andnot((x), (y))
@@ -455,7 +455,7 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_blend_epu32(x, y, mask)			_hlslpp_blend_epi32((x), (y), (mask))
 
 #define _hlslpp_clamp_epu32(x, minx, maxx)		_hlslpp_max_epu32(_hlslpp_min_epu32((x), (maxx)), (minx))
-#define _hlslpp_sat_epu32(x)					_hlslpp_max_epu32(_hlslpp_min_epu32((x), i4_1), i4_0)
+#define _hlslpp_sat_epu32(x)					_hlslpp_min_epu32((x), u4_1)
 
 #define _hlslpp_perm_epu32(x, X, Y, Z, W)		_hlslpp_perm_epi32((x), X, Y, Z, W)
 #define _hlslpp_shuffle_epu32(x, y, X, Y, A, B)	_hlslpp_shuffle_epi32((x), (y), X, Y, A, B)

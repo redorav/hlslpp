@@ -52,13 +52,11 @@ hlslpp_module_export namespace hlslpp
 	// Integer Constants
 	//------------------
 
-	const n128i i4_0           = _hlslpp_set1_epi32(0);
 	const n128i i4_1           = _hlslpp_set1_epi32(1);
 
 	const n128i i4negativeMask = _hlslpp_set1_epi32(0x80000000);
 	const n128i i4fffMask      = _hlslpp_set1_epi32(0xffffffff);
 
-	const n128u u4_0           = _hlslpp_set1_epu32(0);
 	const n128u u4_1           = _hlslpp_set1_epu32(1);
 
 #if defined(HLSLPP_SIMD_REGISTER_256)
@@ -270,7 +268,7 @@ hlslpp_module_export namespace hlslpp
 
 #if !defined(_hlslpp_sign_ps)
 	// http://www.liranuna.com/sse-intrinsics-optimizations-in-popular-compilers/
-	#define _hlslpp_sign_ps(x)				_hlslpp_and_ps(_hlslpp_or_ps(_hlslpp_and_ps((x), f4_minus1), f4_1), _hlslpp_cmpneq_ps((x), f4_0))
+	#define _hlslpp_sign_ps(x)				_hlslpp_and_ps(_hlslpp_or_ps(_hlslpp_and_ps((x), f4_minus1), f4_1), _hlslpp_cmpneq_ps((x), _hlslpp_setzero_ps()))
 #endif
 
 #if !defined(_hlslpp_copysign_ps)

@@ -103,7 +103,7 @@ typedef __m512i n512i;
 #define _hlslpp_rcp_ps(x)						_mm_rcp_ps((x))
 
 // The following are alternatives but have been measured to be slower
-// _mm_sub_ps(f4_0, x);			// Slowest
+// _mm_sub_ps(_hlslpp_setzero_ps(), x);			// Slowest
 // _mm_mul_ps(f4_minus1, x);	// Slower
 #define _hlslpp_neg_ps(x)						_mm_xor_ps((x), _mm_castsi128_ps(_mm_set1_epi32(0x80000000u)))
 
@@ -903,8 +903,12 @@ hlslpp_inline n128i _hlslpp_mul_epi32(n128i x, n128i y)
 
 #define _hlslpp_max_epi32(x, y)					_mm_max_epi32((x), (y))
 #define _hlslpp_min_epi32(x, y)					_mm_min_epi32((x), (y))
+#define _hlslpp_sat_epi32(x)					_mm_max_epi32(_mm_min_epi32((x), i4_1), _hlslpp_setzero_epi32())
 
 #else
+
+// Shift the comparison mask to get 1 for positive inputs and 0 otherwise.
+#define _hlslpp_sat_epi32(x)					_mm_srli_epi32(_mm_cmpgt_epi32((x), _hlslpp_setzero_epi32()), 31)
 
 hlslpp_inline n128i _hlslpp_max_epi32(n128i x, n128i y)
 {
@@ -971,7 +975,6 @@ namespace hlslpp
 }
 
 #define _hlslpp_clamp_epi32(x, minx, maxx)		_hlslpp_max_epi32(_hlslpp_min_epi32((x), (maxx)), (minx))
-#define _hlslpp_sat_epi32(x)					_hlslpp_max_epi32(_hlslpp_min_epi32((x), i4_1), i4_0)
 
 #define _hlslpp_and_si128(x, y)					_mm_and_si128((x), (y))
 #define _hlslpp_andnot_si128(x, y)				_mm_andnot_si128((x), (y))
@@ -1162,7 +1165,7 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 
 #define _hlslpp256_set1_epi32(x)						_mm256_set1_epi32((x))
 #define _hlslpp256_set_epi32(x, y, z, w, a, b, c, d)	_mm256_set_epi32(d, c, b, a, w, z, y, x)
-#define _hlslpp256_setzero_si256()						_mm256_setzero_si256()
+#define _hlslpp256_setzero_epi32()						_mm256_setzero_si256()
 #define _hlslpp256_set128_epi32(lo, hi)					_mm256_insertf128_si256(_mm256_castsi128_si256(lo), (hi), 0x1)
 
 #define _hlslpp256_low_epi32(x)							_mm256_castsi256_si128((x))
@@ -1228,7 +1231,7 @@ hlslpp_inline n256i _hlslpp256_mul_epi32(n256i x, n256i y)
 #define _hlslpp256_min_epi32(x, y)						_mm256_min_epi32((x), (y))
 
 #define _hlslpp256_clamp_epi32(x, minx, maxx)			_mm256_max_epi32(_mm256_min_epi32((x), (maxx)), (minx))
-#define _hlslpp256_sat_epi32(x)							_mm256_max_epi32(_mm256_min_epi32((x), i4_1), i4_0)
+#define _hlslpp256_sat_epi32(x)							_mm256_srli_epi32(_mm256_cmpgt_epi32((x), _hlslpp256_setzero_epi32()), 31)
 
 #if defined(__AVX2__)
 
@@ -1335,8 +1338,12 @@ hlslpp_inline n128i _hlslpp_cmple_epu32(n128i x, n128i y)
 
 #define _hlslpp_max_epu32(x, y)					_mm_max_epu32((x), (y))
 #define _hlslpp_min_epu32(x, y)					_mm_min_epu32((x), (y))
+#define _hlslpp_sat_epu32(x)					_mm_min_epu32((x), u4_1)
 
 #else
+
+// Unsigned saturation returns 1 for any nonzero input.
+#define _hlslpp_sat_epu32(x)					_mm_andnot_si128(_mm_cmpeq_epi32((x), _hlslpp_setzero_epu32()), u4_1)
 
 // https://stackoverflow.com/questions/41610655/sse2-intrinsics-find-max-of-two-unsigned-short-vectors
 
@@ -1356,7 +1363,6 @@ hlslpp_inline n128i _hlslpp_min_epu32(n128u x, n128u y)
 #define _hlslpp_blend_epu32(x, y, mask)			_hlslpp_blend_epi32((x), (y), (mask))
 
 #define _hlslpp_clamp_epu32(x, minx, maxx)		_hlslpp_max_epu32(_hlslpp_min_epu32((x), (maxx)), (minx))
-#define _hlslpp_sat_epu32(x)					_hlslpp_max_epu32(_hlslpp_min_epu32((x), i4_1), i4_0)
 
 // https://stackoverflow.com/questions/13153584/mm-shuffle-ps-equivalent-for-integer-vectors-m128i
 #define _hlslpp_perm_epu32(x, X, Y, Z, W)		hlslpp::permute<X, Y, Z, W>((x))
