@@ -1402,7 +1402,31 @@ hlslpp_inline n128 _hlslpp_cvtepu32_ps(n128u x)
 #define _hlslpp_srli_epu32(x, y)				_hlslpp_srli_epi32((x), (y))
 
 #define _hlslpp_sllv_epu32(x, y)				_hlslpp_sllv_epi32((x), (y))
+
+#if defined(__AVX2__)
+
 #define _hlslpp_srlv_epu32(x, y)				_hlslpp_srlv_epi32((x), (y))
+
+#else
+
+hlslpp_inline n128u _hlslpp_srlv_epu32(n128u x, n128u count)
+{
+	uint32_t x4[4];
+	uint32_t count4[4];
+
+	_mm_storeu_si128((__m128i*)x4, x);
+	_mm_storeu_si128((__m128i*)count4, count);
+
+	uint32_t result4[4];
+	result4[0] = x4[0] >> count4[0];
+	result4[1] = x4[1] >> count4[1];
+	result4[2] = x4[2] >> count4[2];
+	result4[3] = x4[3] >> count4[3];
+
+	return _mm_loadu_si128((__m128i*)result4);
+}
+
+#endif
 
 #define _hlslpp_any1_epu32(x)					_hlslpp_any1_epi32(x)
 #define _hlslpp_any2_epu32(x)					_hlslpp_any2_epi32(x)
