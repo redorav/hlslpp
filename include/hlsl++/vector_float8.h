@@ -671,7 +671,7 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline_nodiscard float8 frac(const float8& f) { return float8(_hlslpp256_frac_ps(f.vec)); }
 
-	hlslpp_inline_nodiscard float8 isfinite(const float8& f) { return float8(_hlslpp256_andnot_ps(_hlslpp256_isfinite_ps(f.vec), f8_1)); }
+	hlslpp_inline_nodiscard float8 isfinite(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isfinite_ps(f.vec), f8_1)); }
 
 	hlslpp_inline_nodiscard float8 isinf(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isinf_ps(f.vec), f8_1)); }
 

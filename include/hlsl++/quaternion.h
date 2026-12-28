@@ -345,7 +345,7 @@ hlslpp_module_export namespace hlslpp
 	//hlslpp_inline quaternion exp(quaternion& q) { return quaternion(_hlslpp_exp_ps(q._vec)); }
 	hlslpp_inline_nodiscard quaternion	frac(const quaternion& q) { return quaternion(_hlslpp_frac_ps(q.vec)); }
 	hlslpp_inline_nodiscard quaternion	inverse(const quaternion& q) { return quaternion(_hlslpp_quat_inverse_ps(q.vec)); }
-	hlslpp_inline_nodiscard float4		isfinite(const quaternion& q) { return float4(_hlslpp_andnot_ps(_hlslpp_isfinite_ps(q.vec), f4_1)); }
+	hlslpp_inline_nodiscard float4		isfinite(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isfinite_ps(q.vec), f4_1)); }
 	hlslpp_inline_nodiscard float4		isinf(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isinf_ps(q.vec), f4_1)); }
 	hlslpp_inline_nodiscard float4		isnan(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isnan_ps(q.vec), f4_1)); }
 	hlslpp_inline_nodiscard float1		length(const quaternion& q) { return float1(_hlslpp_sqrt_ps(_hlslpp_dot4_ps(q.vec, q.vec))); }
