@@ -1421,7 +1421,7 @@ hlslpp_inline void _hlslpp_load4_epu32(n128u& x, const uint32_t* p) { _hlslpp_lo
 
 #define _hlslpp_madd_pd(x, y, z)				_mm_fmadd_pd((x), (y), (z)) // x * y + z
 #define _hlslpp_msub_pd(x, y, z)				_mm_fmsub_pd((x), (y), (z)) // x * y - z
-#define _hlslpp_subm_pd(x, y, z)				_mm_fnmadd_pd((y), (z), (x))) // x - y * z
+#define _hlslpp_subm_pd(x, y, z)				_mm_fnmadd_pd((y), (z), (x)) // x - y * z
 
 #else
 
@@ -1675,7 +1675,7 @@ hlslpp_inline void _hlslpp_load4_pd(n128d& dst0, n128d& dst1, const double* src)
 
 #define _hlslpp256_madd_pd(x, y, z)				_mm256_fmadd_pd((x), (y), (z)) // x * y + z
 #define _hlslpp256_msub_pd(x, y, z)				_mm256_fmsub_pd((x), (y), (z)) // x * y - z
-#define _hlslpp256_subm_pd(x, y, z)				_mm256_fnmadd_pd((y), (z), (x))) // x - y * z
+#define _hlslpp256_subm_pd(x, y, z)				_mm256_fnmadd_pd((y), (z), (x)) // x - y * z
 
 #else
 
