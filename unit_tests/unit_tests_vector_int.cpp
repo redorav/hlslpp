@@ -523,6 +523,12 @@ void RunUnitTestsVectorInt()
 		ivshr_2 = ivfoo2 >> ivshift_value_1; hlslpp_check(eq(ivshr_2, shift_right(ivfoo2.x, ivshift_value_1.x), shift_right(ivfoo2.y, ivshift_value_1.x)));
 		ivshr_3 = ivfoo3 >> ivshift_value_1; hlslpp_check(eq(ivshr_3, shift_right(ivfoo3.x, ivshift_value_1.x), shift_right(ivfoo3.y, ivshift_value_1.x), shift_right(ivfoo3.z, ivshift_value_1.x)));
 		ivshr_4 = ivfoo4 >> ivshift_value_1; hlslpp_check(eq(ivshr_4, shift_right(ivfoo4.x, ivshift_value_1.x), shift_right(ivfoo4.y, ivshift_value_1.x), shift_right(ivfoo4.z, ivshift_value_1.x), shift_right(ivfoo4.w, ivshift_value_1.x)));
+
+		// The sign bit of an unsigned integer is a value bit, so zeroes are shifted in
+		const uint4 uvhigh(0x80000000u, 0xffffffffu, 0xf0000000u, 0x7fffffffu);
+		hlslpp_check(eq(uvhigh >> uint4(31u, 24u, 4u, 0u), 1u, 0xffu, 0x0f000000u, 0x7fffffffu));
+		hlslpp_check(eq(uvhigh >> uint1(4u), 0x08000000u, 0x0fffffffu, 0x0f000000u, 0x07ffffffu));
+		hlslpp_check(eq(uvhigh >> 4u, 0x08000000u, 0x0fffffffu, 0x0f000000u, 0x07ffffffu));
 	}
 	hlslpp_unit::EndTest();
 

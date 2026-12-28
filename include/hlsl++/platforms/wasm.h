@@ -464,10 +464,26 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_cvtepu32_ps(x)					wasm_f32x4_convert_u32x4((x))
 
 #define _hlslpp_slli_epu32(x, y)				_hlslpp_slli_epi32((x), (y))
-#define _hlslpp_srli_epu32(x, y)				_hlslpp_srli_epi32((x), (y))
+#define _hlslpp_srli_epu32(x, y)				wasm_u32x4_shr((x), (y))
 
 #define _hlslpp_sllv_epu32(x, y)				_hlslpp_sllv_epi32((x), (y))
-#define _hlslpp_srlv_epu32(x, y)				_hlslpp_srlv_epi32((x), (y))
+
+hlslpp_inline __u32x4 _hlslpp_srlv_epu32(const __u32x4& x, const __u32x4& count)
+{
+	uint32_t x4[4];
+	uint32_t count4[4];
+
+	wasm_v128_store(x4, x);
+	wasm_v128_store(count4, count);
+
+	uint32_t result4[4];
+	result4[0] = x4[0] >> count4[0];
+	result4[1] = x4[1] >> count4[1];
+	result4[2] = x4[2] >> count4[2];
+	result4[3] = x4[3] >> count4[3];
+
+	return wasm_v128_load(result4);
+}
 
 #define _hlslpp_any1_epu32(x)					_hlslpp_any1_epi32(x)
 #define _hlslpp_any2_epu32(x)					_hlslpp_any2_epi32(x)
