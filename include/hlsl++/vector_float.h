@@ -1105,7 +1105,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 		return float4(signedFrac);
 	}
 
-	hlslpp_inline_nodiscard float1 normalize(const float1&/* f*/) { return float1(1.0f); }
+	hlslpp_inline_nodiscard float1 normalize(const float1& f) { return float1(_hlslpp_or_ps(f4_1, _hlslpp_and_ps(f.vec, f4negativeMask))); }
 	hlslpp_inline_nodiscard float2 normalize(const float2& f) { return float2(_hlslpp_div_ps(f.vec, _hlslpp_perm_xxxx_ps(_hlslpp_sqrt_ps(_hlslpp_dot2_ps(f.vec, f.vec))))); }
 	hlslpp_inline_nodiscard float3 normalize(const float3& f) { return float3(_hlslpp_div_ps(f.vec, _hlslpp_perm_xxxx_ps(_hlslpp_sqrt_ps(_hlslpp_dot3_ps(f.vec, f.vec))))); }
 	hlslpp_inline_nodiscard float4 normalize(const float4& f) { return float4(_hlslpp_div_ps(f.vec, _hlslpp_perm_xxxx_ps(_hlslpp_sqrt_ps(_hlslpp_dot4_ps(f.vec, f.vec))))); }

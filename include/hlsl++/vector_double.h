@@ -1160,7 +1160,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 #endif
 	}
 
-	hlslpp_inline_nodiscard double1 normalize(const double1&/* f*/) { return double1(1.0f); }
+	hlslpp_inline_nodiscard double1 normalize(const double1& f) { return double1(_hlslpp_or_pd(d2_1, _hlslpp_and_pd(f.vec, d2negativeMask))); }
 	hlslpp_inline_nodiscard double2 normalize(const double2& f) { return double2(_hlslpp_div_pd(f.vec, _hlslpp_perm_xx_pd(_hlslpp_sqrt_pd(_hlslpp_dot2_pd(f.vec, f.vec))))); }
 	hlslpp_inline_nodiscard double3 normalize(const double3& f)
 	{
