@@ -1310,28 +1310,28 @@ hlslpp_inline n256i _hlslpp256_or_si128(n256i x, n256i y)
 
 hlslpp_inline n128u _hlslpp_cmpgt_epu32(n128u x, n128u y)
 {
-	return _mm_xor_si128(_mm_cmpgt_epi32(_mm_xor_si128(x, _mm_set1_epi32((int)0xf0000000)), _mm_xor_si128(y, _mm_set1_epi32((int)0xf0000000))), _mm_set1_epi32((int)0xf0000000));
+	// Flip bit 31 of both operands so signed comparison preserves unsigned order
+	const n128i sign = _mm_set1_epi32((int)0x80000000u);
+	return _mm_cmpgt_epi32(_mm_xor_si128(x, sign), _mm_xor_si128(y, sign));
 }
 
-hlslpp_inline n128i _hlslpp_cmpge_epu32(n128i x, n128i y)
+hlslpp_inline n128u _hlslpp_cmpge_epu32(n128u x, n128u y)
 {
-	n128i xor_x = _mm_xor_si128(x, _mm_set1_epi32((int)0xf0000000));
-	n128i xor_y = _mm_xor_si128(y, _mm_set1_epi32((int)0xf0000000));
-
-	return _mm_xor_si128(_mm_or_si128(_mm_cmpgt_epi32(xor_x, xor_y), _mm_cmpeq_epi32(xor_x, xor_y)), _mm_set1_epi32((int)0xf0000000));
+#if defined(__SSE4_1__)
+	return _mm_cmpeq_epi32(_mm_max_epu32(x, y), x);
+#else
+	return _mm_xor_si128(_hlslpp_cmpgt_epu32(y, x), _mm_set1_epi32(-1));
+#endif
 }
 
 hlslpp_inline n128u _hlslpp_cmplt_epu32(n128u x, n128u y)
 {
-	return _mm_xor_si128(_mm_cmplt_epi32(_mm_xor_si128(x, _mm_set1_epi32((int)0xf0000000)), _mm_xor_si128(y, _mm_set1_epi32((int)0xf0000000))), _mm_set1_epi32((int)0xf0000000));
+	return _hlslpp_cmpgt_epu32(y, x);
 }
 
-hlslpp_inline n128i _hlslpp_cmple_epu32(n128i x, n128i y)
+hlslpp_inline n128u _hlslpp_cmple_epu32(n128u x, n128u y)
 {
-	n128i xor_x = _mm_xor_si128(x, _mm_set1_epi32((int)0xf0000000));
-	n128i xor_y = _mm_xor_si128(y, _mm_set1_epi32((int)0xf0000000));
-
-	return _mm_xor_si128(_mm_or_si128(_mm_cmplt_epi32(xor_x, xor_y), _mm_cmpeq_epi32(xor_x, xor_y)), _mm_set1_epi32((int)0xf0000000));
+	return _hlslpp_cmpge_epu32(y, x);
 }
 
 #if defined(__SSE4_1__)
@@ -1342,22 +1342,17 @@ hlslpp_inline n128i _hlslpp_cmple_epu32(n128i x, n128i y)
 
 #else
 
-// Unsigned saturation returns 1 for any nonzero input.
+// Unsigned saturation returns 1 for any nonzero input
 #define _hlslpp_sat_epu32(x)					_mm_andnot_si128(_mm_cmpeq_epi32((x), _hlslpp_setzero_epu32()), u4_1)
 
-// Flip bit 31 for the signed comparison, then select from the original unsigned values
 hlslpp_inline n128i _hlslpp_max_epu32(n128u x, n128u y)
 {
-	const n128i sign = _mm_set1_epi32((int)0x80000000u);
-	n128i gt = _mm_cmpgt_epi32(_mm_xor_si128(x, sign), _mm_xor_si128(y, sign));
-	return _hlslpp_sel_epi32(y, x, gt);
+	return _hlslpp_sel_epi32(y, x, _hlslpp_cmpgt_epu32(x, y));
 }
 
 hlslpp_inline n128i _hlslpp_min_epu32(n128u x, n128u y)
 {
-	const n128i sign = _mm_set1_epi32((int)0x80000000u);
-	n128i gt = _mm_cmpgt_epi32(_mm_xor_si128(x, sign), _mm_xor_si128(y, sign));
-	return _hlslpp_sel_epi32(x, y, gt);
+	return _hlslpp_sel_epi32(x, y, _hlslpp_cmpgt_epu32(x, y));
 }
 
 #endif

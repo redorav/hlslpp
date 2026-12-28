@@ -390,10 +390,15 @@ void RunUnitTestsVectorInt()
 	}
 	hlslpp_unit::EndTest();
 
-	hlslpp_unit::BeginTest("Unsigned Integer Min, Max and Clamp");
+	hlslpp_unit::BeginTest("Unsigned Integer Comparisons, Min, Max and Clamp");
 	{
 		const uint4 x(0u, 0x80000000u, 0xffffffffu, 0x80000000u);
 		const uint4 y(0x10000000u, 0x7fffffffu, 0x80000000u, 0x80000000u);
+
+		hlslpp_check(eq(x <  y, 1u, 0u, 0u, 0u));
+		hlslpp_check(eq(x <= y, 1u, 0u, 0u, 1u));
+		hlslpp_check(eq(x >  y, 0u, 1u, 1u, 0u));
+		hlslpp_check(eq(x >= y, 0u, 1u, 1u, 1u));
 
 		hlslpp_check(eq(min(x, y), 0u, 0x7fffffffu, 0x80000000u, 0x80000000u));
 		hlslpp_check(eq(max(x, y), 0x10000000u, 0x80000000u, 0xffffffffu, 0x80000000u));
