@@ -46,10 +46,10 @@ hlslpp_module_export namespace hlslpp
 	}
 
 	// Follows fxc in order of operations (a * (y - x) + x)
-	hlslpp_inline n256 _hlslpp256_lerp_ps(n256 x, n256 y, n256 a)
+	hlslpp_inline n256 _hlslpp256_lerp_ps(n256 x, n256 y, n256 t)
 	{
 		n256 y_minus_x = _hlslpp256_sub_ps(y, x);
-		n256 result = _hlslpp256_madd_ps(a, y_minus_x, x);
+		n256 result = _hlslpp256_madd_ps(t, y_minus_x, x);
 		return result;
 	}
 

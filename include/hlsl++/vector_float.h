@@ -86,7 +86,7 @@ hlslpp_module_export namespace hlslpp
 		return _hlslpp_mul_ps(x, exponentf);
 	}
 
-	// Follows fxc in order of operations (a * (y - x) + x)
+	// Follows fxc in order of operations (t * (y - x) + x)
 	hlslpp_inline n128 _hlslpp_lerp_ps(n128 x, n128 y, n128 t)
 	{
 		n128 y_minus_x = _hlslpp_sub_ps(y, x);

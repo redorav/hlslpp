@@ -114,10 +114,10 @@ hlslpp_module_export namespace hlslpp
 		fracPart = _hlslpp_sub_pd(x, intPart);
 	}
 
-	hlslpp_inline n128d _hlslpp_lerp_pd(n128d x, n128d y, n128d a)
+	hlslpp_inline n128d _hlslpp_lerp_pd(n128d x, n128d y, n128d t)
 	{
-		n128d x_one_minus_a = _hlslpp_msub_pd(x, x, a); // x * (1 - a)
-		n128d result = _hlslpp_madd_pd(y, a, x_one_minus_a);
+		n128d y_minus_x = _hlslpp_sub_pd(y, x);
+		n128d result = _hlslpp_madd_pd(t, y_minus_x, x);
 		return result;
 	}
 
@@ -175,10 +175,10 @@ hlslpp_module_export namespace hlslpp
 		fracPart = _hlslpp256_sub_pd(x, intPart);
 	}
 
-	hlslpp_inline n256d _hlslpp256_lerp_pd(n256d x, n256d y, n256d a)
+	hlslpp_inline n256d _hlslpp256_lerp_pd(n256d x, n256d y, n256d t)
 	{
-		n256d x_one_minus_a = _hlslpp256_msub_pd(x, x, a); // x * (1 - a)
-		n256d result = _hlslpp256_madd_pd(y, a, x_one_minus_a);
+		n256d y_minus_x = _hlslpp256_sub_pd(y, x);
+		n256d result = _hlslpp256_madd_pd(t, y_minus_x, x);
 		return result;
 	}
 	
