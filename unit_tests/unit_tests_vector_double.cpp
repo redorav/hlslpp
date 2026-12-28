@@ -407,6 +407,16 @@ void RunUnitTestsVectorDouble()
 
 		double3 dvcross3 = cross(dvfoo3, dvbar3);       hlslpp_unit_unused(dvcross3);
 
+		double1 dvdegrees1 = degrees(dvfoo1); hlslpp_unit_unused(dvdegrees1);
+		double2 dvdegrees2 = degrees(dvfoo2); hlslpp_unit_unused(dvdegrees2);
+		double3 dvdegrees3 = degrees(dvfoo3); hlslpp_unit_unused(dvdegrees3);
+		double4 dvdegrees4 = degrees(dvfoo4); hlslpp_unit_unused(dvdegrees4);
+
+		double1 dvdegrees_swiz_1 = degrees(dvfoo1.r);    hlslpp_unit_unused(dvdegrees_swiz_1);
+		double2 dvdegrees_swiz_2 = degrees(dvfoo2.rg);   hlslpp_unit_unused(dvdegrees_swiz_2);
+		double3 dvdegrees_swiz_3 = degrees(dvfoo3.bgr);  hlslpp_unit_unused(dvdegrees_swiz_3);
+		double4 dvdegrees_swiz_4 = degrees(dvfoo4.yyxw); hlslpp_unit_unused(dvdegrees_swiz_4);
+
 		double1 dvdistance1 = distance(dvfoo1, dvbar1); hlslpp_check(eq(dvdistance1, abs((double)dvbar1.x - (double)dvfoo1.x)));
 		double2 dvdistance2_delta = dvbar2 - dvfoo2;
 		double1 dvdistance2 = distance(dvfoo2, dvbar2); hlslpp_check(eq(dvdistance2, sqrt((double)dvdistance2_delta.x * (double)dvdistance2_delta.x + (double)dvdistance2_delta.y * (double)dvdistance2_delta.y), 0.00000001));
@@ -449,6 +459,16 @@ void RunUnitTestsVectorDouble()
 		double2 dvnormalize2 = normalize(dvfoo2); hlslpp_check(eq(length(dvnormalize2), 1.0, 0.000001));
 		double3 dvnormalize3 = normalize(dvfoo3); hlslpp_check(eq(length(dvnormalize3), 1.0, 0.000001));
 		double4 dvnormalize4 = normalize(dvfoo4); hlslpp_check(eq(length(dvnormalize4), 1.0, 0.000001));
+
+		double1 vradians1 = radians(dvfoo1); hlslpp_unit_unused(vradians1);
+		double2 vradians2 = radians(dvfoo2); hlslpp_unit_unused(vradians2);
+		double3 vradians3 = radians(dvfoo3); hlslpp_unit_unused(vradians3);
+		double4 vradians4 = radians(dvfoo4); hlslpp_unit_unused(vradians4);
+
+		double1 vradians_swiz_1 = radians(dvfoo1.r);    hlslpp_unit_unused(vradians_swiz_1);
+		double2 vradians_swiz_2 = radians(dvfoo2.rg);   hlslpp_unit_unused(vradians_swiz_2);
+		double3 vradians_swiz_3 = radians(dvfoo3.bgr);  hlslpp_unit_unused(vradians_swiz_3);
+		double4 vradians_swiz_4 = radians(dvfoo4.yyxw); hlslpp_unit_unused(vradians_swiz_4);
 
 		double1 dvselect1 = select(dvbaz1, dvfoo1, dvbar1);	hlslpp_check(eq(dvselect1, dvbaz1.x != 0.0 ? dvfoo1.x : dvbar1.x));
 		double2 dvselect2 = select(dvbaz2, dvfoo2, dvbar2);	hlslpp_check(eq(dvselect2, dvbaz2.x != 0.0 ? dvfoo2.x : dvbar2.x, dvbaz2.y != 0.0 ? dvfoo2.y : dvbar2.y));
