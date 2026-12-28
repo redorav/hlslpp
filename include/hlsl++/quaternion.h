@@ -71,7 +71,7 @@ hlslpp_module_export namespace hlslpp
 	hlslpp_inline n128 _hlslpp_quat_inverse_ps(const n128 q)
 	{
 		n128 conjugate = _hlslpp_quat_conjugate_ps(q);
-		n128 sqNorm = _hlslpp_dot4_ps(q, q);
+		n128 sqNorm = _hlslpp_perm_xxxx_ps(_hlslpp_dot4_ps(q, q));
 		n128 result = _hlslpp_div_ps(conjugate, sqNorm);
 		return result;
 	}
