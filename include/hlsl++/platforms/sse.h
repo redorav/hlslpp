@@ -1368,8 +1368,37 @@ hlslpp_inline n128i _hlslpp_min_epu32(n128u x, n128u y)
 #define _hlslpp_perm_epu32(x, X, Y, Z, W)		hlslpp::permute<X, Y, Z, W>((x))
 #define _hlslpp_shuffle_epu32(x, y, X, Y, A, B)	_mm_castps_si128(_mm_shuffle_ps(_mm_castsi128_ps(x), _mm_castsi128_ps(y), HLSLPP_SHUFFLE_MASK(X, Y, A, B)))
 
-#define _hlslpp_cvttps_epu32(x)					_hlslpp_cvttps_epi32((x))
-#define _hlslpp_cvtepu32_ps(x)					_hlslpp_cvtepi32_ps((x))
+#if defined(__AVX512F__) && defined(__AVX512VL__)
+
+#define _hlslpp_cvttps_epu32(x)					_mm_cvttps_epu32((x))
+#define _hlslpp_cvtepu32_ps(x)					_mm_cvtepu32_ps((x))
+
+#else
+
+hlslpp_inline n128u _hlslpp_cvttps_epu32(n128 x)
+{
+	// Nonnegative floats are ordered by their bits. 0x4effffff is the largest float below 2^31
+	const n128i high = _mm_cmpgt_epi32(_mm_castps_si128(x), _mm_set1_epi32(0x4effffff));
+
+	// Subtract 2^31 only from the upper half of the uint32 range, then restore bit [31] after truncation
+	const n128 bias = _mm_set1_ps(2147483648.0f);
+	const n128i value = _mm_cvttps_epi32(_mm_sub_ps(x, _mm_and_ps(_mm_castsi128_ps(high), bias)));
+	const n128i high_bit = _mm_slli_epi32(high, 31);
+
+	// A negative intermediate indicates an invalid conversion. Match the AVX-512 result of 0xffffffff
+	const n128i invalid = _mm_srai_epi32(value, 31);
+	return _mm_or_si128(_mm_or_si128(value, high_bit), invalid);
+}
+
+hlslpp_inline n128 _hlslpp_cvtepu32_ps(n128u x)
+{
+	// Both 16-bit halves and the scale by 2^16 are exact. Only the final addition rounds
+	const n128 lo = _mm_cvtepi32_ps(_mm_and_si128(x, _mm_set1_epi32(0xffff)));
+	const n128 hi = _mm_cvtepi32_ps(_mm_srli_epi32(x, 16));
+	return _hlslpp_madd_ps(hi, _mm_set1_ps(65536.0f), lo);
+}
+
+#endif
 
 #define _hlslpp_slli_epu32(x, y)				_hlslpp_slli_epi32((x), (y))
 #define _hlslpp_srli_epu32(x, y)				_hlslpp_srli_epi32((x), (y))

@@ -460,8 +460,8 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_perm_epu32(x, X, Y, Z, W)		_hlslpp_perm_epi32((x), X, Y, Z, W)
 #define _hlslpp_shuffle_epu32(x, y, X, Y, A, B)	_hlslpp_shuffle_epi32((x), (y), X, Y, A, B)
 
-#define _hlslpp_cvttps_epu32(x)					_hlslpp_cvttps_epi32((x))
-#define _hlslpp_cvtepu32_ps(x)					_hlslpp_cvtepi32_ps((x))
+#define _hlslpp_cvttps_epu32(x)					wasm_u32x4_trunc_sat_f32x4((x))
+#define _hlslpp_cvtepu32_ps(x)					wasm_f32x4_convert_u32x4((x))
 
 #define _hlslpp_slli_epu32(x, y)				_hlslpp_slli_epi32((x), (y))
 #define _hlslpp_srli_epu32(x, y)				_hlslpp_srli_epi32((x), (y))
