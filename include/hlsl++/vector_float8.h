@@ -101,14 +101,12 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n256 _hlslpp256_log10_ps(n256 x)
 	{
-		const n256 invlog_2_10 = _hlslpp256_div_ps(f8_1, _hlslpp256_log2_ps(f8_10));
-		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), invlog_2_10);
+		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), f8_invlog210);
 	}
 
 	hlslpp_inline n256 _hlslpp256_log_ps(n256 x)
 	{
-		const n256 invlog_2_e = _hlslpp256_div_ps(f8_1, _hlslpp256_log2_ps(f8_e));
-		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), invlog_2_e);
+		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), f8_invlog2e);
 	}
 
 	// See http://jrfonseca.blogspot.co.uk/2008/09/fast-sse2-pow-tables-or-polynomials.html for derivation
@@ -153,8 +151,7 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n256 _hlslpp256_exp_ps(n256 x)
 	{
-		const n256 log_2_e = _hlslpp256_log2_ps(f8_e);
-		return _hlslpp256_exp2_ps(_hlslpp256_mul_ps(x, log_2_e));
+		return _hlslpp256_exp2_ps(_hlslpp256_mul_ps(x, f8_log2e));
 	}
 
 	// https://www.khronos.org/registry/OpenGL-Refpages/gl4/html/smoothstep.xhtml
