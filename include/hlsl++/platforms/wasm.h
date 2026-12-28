@@ -102,11 +102,11 @@ namespace hlslpp
 
 hlslpp_inline n128 _hlslpp_dot4_ps(n128 x, n128 y)
 {
-	n128 mul    = wasm_f32x4_mul(x, y);                      // Multiply components
-	n128 shuf   = wasm_i32x4_shuffle(mul, mul, 1, 0, 3, 0);  // Move y into x, and w into z (ignore the rest)
-	n128 add    = wasm_f32x4_add(shuf, mul);                 // Contains x+y, _, z+w, _
-	shuf        = wasm_i32x4_shuffle(shuf, add, 2, 0, 0, 0); // Move (z + w) into x
-	n128 result = wasm_f32x4_add(add, shuf);                 // Contains x+y+z+w, _, _, _
+	n128 multi  = wasm_f32x4_mul(x, y);                        // Multiply components
+	n128 shuf1  = wasm_i32x4_shuffle(multi, multi, 1, 0, 3, 0);    // Move y into x and w into z (ignore the rest)
+	n128 add1   = wasm_f32x4_add(shuf1, multi);                // Contains x+y, _, z+w, _
+	n128 shuf2  = wasm_i32x4_shuffle(shuf1, add1, 2, 0, 0, 0); // Move (z + w) into x
+	n128 result = wasm_f32x4_add(add1, shuf2);                 // Contains x+y+z+w, _, _, _
 	return result;
 }
 
