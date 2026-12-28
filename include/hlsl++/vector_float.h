@@ -213,9 +213,9 @@ hlslpp_module_export namespace hlslpp
 	// Hlsl, glsl and Cg behavior is to swap the operands.
 	// http://http.developer.nvidia.com/Cg/step.html
 	// https://www.opengl.org/sdk/docs/man/html/step.xhtml
-	hlslpp_inline n128 _hlslpp_step_ps(n128 x, n128 y)
+	hlslpp_inline n128 _hlslpp_step_ps(n128 edge, n128 x)
 	{
-		return _hlslpp_cmpge1_ps(x, y);
+		return _hlslpp_cmpge1_ps(x, edge);
 	}
 
 #if !defined(HLSLPP_SIN_IMPLEMENTATION)

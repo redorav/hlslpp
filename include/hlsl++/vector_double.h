@@ -124,9 +124,9 @@ hlslpp_module_export namespace hlslpp
 	// Hlsl, glsl and Cg behavior is to swap the operands.
 	// http://http.developer.nvidia.com/Cg/step.html
 	// https://www.opengl.org/sdk/docs/man/html/step.xhtml
-	hlslpp_inline n128d _hlslpp_step_pd(n128d x, n128d y)
+	hlslpp_inline n128d _hlslpp_step_pd(n128d edge, n128d x)
 	{
-		return _hlslpp_cmpge1_pd(x, y);
+		return _hlslpp_cmpge1_pd(x, edge);
 	}
 
 #if defined(HLSLPP_SIMD_REGISTER_256)
@@ -185,9 +185,9 @@ hlslpp_module_export namespace hlslpp
 	// Hlsl, glsl and Cg behavior is to swap the operands.
 	// http://http.developer.nvidia.com/Cg/step.html
 	// https://www.opengl.org/sdk/docs/man/html/step.xhtml
-	hlslpp_inline n256d _hlslpp256_step_pd(n256d x, n256d y)
+	hlslpp_inline n256d _hlslpp256_step_pd(n256d edge, n256d x)
 	{
-		return _hlslpp256_cmpge1_pd(x, y);
+		return _hlslpp256_cmpge1_pd(x, edge);
 	}
 
 #else
