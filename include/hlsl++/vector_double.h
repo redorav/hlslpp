@@ -1475,7 +1475,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	template<int X>
 	hlslpp_inline dswizzle1<X>& dswizzle1<X>::operator = (const double1& f)
 	{
-		vec[X / 2] = _hlslpp_blend_pd(vec[X / 2], _hlslpp_perm_xx_pd(f.vec), HLSLPP_COMPONENT_X(X));
+		vec[X / 2] = _hlslpp_blend_pd(vec[X / 2], _hlslpp_perm_xx_pd(f.vec), HLSLPP_COMPONENT_X(X % 2));
 		return *this;
 	}
 

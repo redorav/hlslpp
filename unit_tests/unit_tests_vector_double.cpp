@@ -164,11 +164,20 @@ void RunUnitTestsVectorDouble()
 		dvassign3 = double3(df1, df2, df3);
 		dvassign3.z = dvfoo3.z;													hlslpp_check(eq(dvassign3, df1, df2, dvfoo3.z));
 
+		dvassign3 = double3(1.0, 2.0, 3.0);
+		dvassign3.z = double1(8.0);												hlslpp_check(eq(dvassign3, 1.0, 2.0, 8.0));
+
 		dvassign4 = double4(df1, df2, df3, df4);
 		dvassign4.gba = dvfoo4.gba;												hlslpp_check(eq(dvassign4, df1, dvfoo4.g, dvfoo4.b, dvfoo4.a));
 
 		dvassign4 = double4(df1, df2, df3, df4);
 		dvassign4.z = dvfoo4.w;													hlslpp_check(eq(dvassign4, df1, df2, dvfoo4.w, df4));
+
+		dvassign4 = double4(1.0, 2.0, 3.0, 4.0);
+		dvassign4.x = double1(6.0);												hlslpp_check(eq(dvassign4, 6.0, 2.0, 3.0, 4.0));
+		dvassign4.y = double1(7.0);												hlslpp_check(eq(dvassign4, 6.0, 7.0, 3.0, 4.0));
+		dvassign4.z = double1(8.0);												hlslpp_check(eq(dvassign4, 6.0, 7.0, 8.0, 4.0));
+		dvassign4.w = double1(9.0);												hlslpp_check(eq(dvassign4, 6.0, 7.0, 8.0, 9.0));
 	}
 	hlslpp_unit::EndTest();
 
