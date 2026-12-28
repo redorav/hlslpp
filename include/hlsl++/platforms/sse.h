@@ -1345,16 +1345,19 @@ hlslpp_inline n128i _hlslpp_cmple_epu32(n128i x, n128i y)
 // Unsigned saturation returns 1 for any nonzero input.
 #define _hlslpp_sat_epu32(x)					_mm_andnot_si128(_mm_cmpeq_epi32((x), _hlslpp_setzero_epu32()), u4_1)
 
-// https://stackoverflow.com/questions/41610655/sse2-intrinsics-find-max-of-two-unsigned-short-vectors
-
+// Flip bit 31 for the signed comparison, then select from the original unsigned values
 hlslpp_inline n128i _hlslpp_max_epu32(n128u x, n128u y)
 {
-	return _mm_xor_si128(_hlslpp_max_epi32(_mm_xor_si128(x, _mm_set1_epi32((int)0xf0000000)), _mm_xor_si128(y, _mm_set1_epi32((int)0xf0000000))), _mm_set1_epi32((int)0xf0000000));
+	const n128i sign = _mm_set1_epi32((int)0x80000000u);
+	n128i gt = _mm_cmpgt_epi32(_mm_xor_si128(x, sign), _mm_xor_si128(y, sign));
+	return _hlslpp_sel_epi32(y, x, gt);
 }
 
 hlslpp_inline n128i _hlslpp_min_epu32(n128u x, n128u y)
 {
-	return _mm_xor_si128(_hlslpp_min_epi32(_mm_xor_si128(x, _mm_set1_epi32((int)0xf0000000)), _mm_xor_si128(y, _mm_set1_epi32((int)0xf0000000))), _mm_set1_epi32((int)0xf0000000));
+	const n128i sign = _mm_set1_epi32((int)0x80000000u);
+	n128i gt = _mm_cmpgt_epi32(_mm_xor_si128(x, sign), _mm_xor_si128(y, sign));
+	return _hlslpp_sel_epi32(x, y, gt);
 }
 
 #endif

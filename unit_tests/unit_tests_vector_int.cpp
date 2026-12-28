@@ -390,6 +390,17 @@ void RunUnitTestsVectorInt()
 	}
 	hlslpp_unit::EndTest();
 
+	hlslpp_unit::BeginTest("Unsigned Integer Min, Max and Clamp");
+	{
+		const uint4 x(0u, 0x80000000u, 0xffffffffu, 0x80000000u);
+		const uint4 y(0x10000000u, 0x7fffffffu, 0x80000000u, 0x80000000u);
+
+		hlslpp_check(eq(min(x, y), 0u, 0x7fffffffu, 0x80000000u, 0x80000000u));
+		hlslpp_check(eq(max(x, y), 0x10000000u, 0x80000000u, 0xffffffffu, 0x80000000u));
+		hlslpp_check(eq(clamp(x, uint4(0x10000000u), uint4(0xefffffffu)), 0x10000000u, 0x80000000u, 0xefffffffu, 0x80000000u));
+	}
+	hlslpp_unit::EndTest();
+
 	// Cast from float to int and viceversa
 
 	float1 fcastfooi_1(ivfoo1);
@@ -500,6 +511,24 @@ void RunUnitTestsVectorInt()
 		ivshr_2 = ivfoo2 >> ivshift_value_1; hlslpp_check(eq(ivshr_2, shift_right(ivfoo2.x, ivshift_value_1.x), shift_right(ivfoo2.y, ivshift_value_1.x)));
 		ivshr_3 = ivfoo3 >> ivshift_value_1; hlslpp_check(eq(ivshr_3, shift_right(ivfoo3.x, ivshift_value_1.x), shift_right(ivfoo3.y, ivshift_value_1.x), shift_right(ivfoo3.z, ivshift_value_1.x)));
 		ivshr_4 = ivfoo4 >> ivshift_value_1; hlslpp_check(eq(ivshr_4, shift_right(ivfoo4.x, ivshift_value_1.x), shift_right(ivfoo4.y, ivshift_value_1.x), shift_right(ivfoo4.z, ivshift_value_1.x), shift_right(ivfoo4.w, ivshift_value_1.x)));
+	}
+	hlslpp_unit::EndTest();
+
+	hlslpp_unit::BeginTest("Integer Bit Scans");
+	{
+		int4 fbhi_a = firstbithigh(int4(0, 1, 100, 40000));
+		int4 fbhi_b = firstbithigh(int4(-1, -2, -8, int32_t(0x80000000)));
+		uint4 fbhu_a = firstbithigh(uint4(0u, 1u, 0x80000000u, 0xffffffffu));
+
+		int4 fbli_a = firstbitlow(int4(0, -1, -8, int32_t(0x80000000)));
+		uint4 fblu_a = firstbitlow(uint4(0u, 100u, 0x80000000u, 0xffffffffu));
+
+		hlslpp_check(eq(fbhi_a, -1, 0, 6, 15));
+		hlslpp_check(eq(fbhi_b, -1, 0, 2, 30));
+		hlslpp_check(eq(fbhu_a, 0xffffffffu, 0u, 31u, 31u));
+
+		hlslpp_check(eq(fbli_a, -1, 0, 3, 31));
+		hlslpp_check(eq(fblu_a, 0xffffffffu, 2u, 31u, 0u));
 	}
 	hlslpp_unit::EndTest();
 
@@ -638,6 +667,23 @@ void RunUnitTestsVectorInt()
 		int2 icfoo2 = int2(-vfoo2);					hlslpp_check(eq(icfoo2, (int32_t)-vfoo2.x, (int32_t)-vfoo2.y));
 		int3 icfoo3 = int3(vfoo3);					hlslpp_check(eq(icfoo3, (int32_t)vfoo3.x, (int32_t)vfoo3.y, (int32_t)vfoo3.z));
 		int4 icfoo4 = int4(-vfoo4);					hlslpp_check(eq(icfoo4, (int32_t)-vfoo4.x, (int32_t)-vfoo4.y, (int32_t)-vfoo4.z, (int32_t)-vfoo4.w));
+	}
+	hlslpp_unit::EndTest();
+
+	hlslpp_unit::BeginTest("Unsigned Integer Float Conversions");
+	{
+		float4 boundaries = float4(uint4(0u, 0x7fffffffu, 0x80000000u, 0xffffffffu));
+		hlslpp_check(eq(boundaries, 0.0f, 2147483648.0f, 2147483648.0f, 4294967296.0f));
+
+		// Check ties to even and a value that would round twice if bit [31] were added back separately.
+		float4 rounded = float4(uint4(0x80000080u, 0x80000081u, 0x80000180u, 0xc0000081u));
+		hlslpp_check(eq(rounded, 2147483648.0f, 2147483904.0f, 2147484160.0f, 3221225728.0f));
+
+		uint4 truncated = uint4(float4(0.75f, 3.75f, 2147483520.0f, 2147483648.0f));
+		hlslpp_check(eq(truncated, 0u, 3u, 0x7fffff80u, 0x80000000u));
+
+		uint4 upper = uint4(float4(2147483904.0f, 3221225472.0f, 4294967040.0f, 0.0f));
+		hlslpp_check(eq(upper, 0x80000100u, 0xc0000000u, 0xffffff00u, 0u));
 	}
 	hlslpp_unit::EndTest();
 }
