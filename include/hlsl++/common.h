@@ -278,7 +278,7 @@ hlslpp_module_export namespace hlslpp
 
 #if !defined(_hlslpp_copysign_ps)
 	// https://stackoverflow.com/questions/57870896/writing-a-portable-sse-avx-version-of-stdcopysign
-	#define _hlslpp_copysign_ps(from, to)		_hlslpp_or_ps(_hlslpp_and_ps((from), f4negativeMask), _hlslpp_andnot_ps((to), f4negativeMask))
+	#define _hlslpp_copysign_ps(from, to)		_hlslpp_or_ps(_hlslpp_and_ps((from), f4negativeMask), _hlslpp_andnot_ps(f4negativeMask, (to)))
 #endif
 
 	#define _hlslpp_cmpneq1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpneq_ps((val1), (val2)), f4_1)

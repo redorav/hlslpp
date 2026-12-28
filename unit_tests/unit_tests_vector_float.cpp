@@ -613,6 +613,11 @@ void RunUnitTestsVectorFloat()
 	float3 vclamp_swiz_3 = clamp(vfoo3.xxy, vbar3, vbaz3);  hlslpp_unit_unused(vclamp_swiz_3);
 	float4 vclamp_swiz_4 = clamp(vfoo4.wwxy, vbar4, vbaz4); hlslpp_unit_unused(vclamp_swiz_4);
 
+	float1 vcopysign_1 = copysign(vfoo1, vfoo1); hlslpp_check(eq(vcopysign_1, vfoo1.x));
+	float2 vcopysign_2 = copysign(vfoo2, vfoo2); hlslpp_check(eq(vcopysign_2, vfoo2.x, vfoo2.y));
+	float3 vcopysign_3 = copysign(vfoo3, vfoo3); hlslpp_check(eq(vcopysign_3, vfoo3.x, vfoo3.y, vfoo3.z));
+	float4 vcopysign_4 = copysign(vfoo4, vfoo4); hlslpp_check(eq(vcopysign_4, vfoo4.x, vfoo4.y, vfoo4.z, vfoo4.w));
+
 	float1 vcos1 = cos(vfoo1); hlslpp_unit_unused(vcos1);
 	float2 vcos2 = cos(vfoo2); hlslpp_unit_unused(vcos2);
 	float3 vcos3 = cos(vfoo3); hlslpp_unit_unused(vcos3);
