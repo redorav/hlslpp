@@ -30,13 +30,17 @@ hlslpp_module_export namespace hlslpp
 	// Returns true if x is not +infinity or -infinity
 	hlslpp_inline n256 _hlslpp256_isfinite_ps(n256 x)
 	{
-		return _hlslpp256_and_ps(_hlslpp256_and_ps(_hlslpp256_cmpneq_ps(x, f8_inf), _hlslpp256_cmpneq_ps(x, f8_minusinf)), _hlslpp256_cmpeq_ps(x, x));
+		const n256 inf = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7f800000));
+		const n256 minusinf = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0xff800000));
+		return _hlslpp256_and_ps(_hlslpp256_and_ps(_hlslpp256_cmpneq_ps(x, inf), _hlslpp256_cmpneq_ps(x, minusinf)), _hlslpp256_cmpeq_ps(x, x));
 	}
 
 	// Returns true if x is +infinity or -infinity
 	hlslpp_inline n256 _hlslpp256_isinf_ps(n256 x)
 	{
-		return _hlslpp256_or_ps(_hlslpp256_cmpeq_ps(x, f8_inf), _hlslpp256_cmpeq_ps(x, f8_minusinf));
+		const n256 inf = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7f800000));
+		const n256 minusinf = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0xff800000));
+		return _hlslpp256_or_ps(_hlslpp256_cmpeq_ps(x, inf), _hlslpp256_cmpeq_ps(x, minusinf));
 	}
 
 	// Returns true if x is nan
@@ -73,7 +77,7 @@ hlslpp_module_export namespace hlslpp
 
 		n256 e = _hlslpp256_cvtepi32_ps(_hlslpp256_sub_epi32(_hlslpp256_srli_epi32(_hlslpp256_and_si128(i, log2_exp), 23), _hlslpp256_set1_epi32(127)));
 
-		n256 m = _hlslpp256_or_ps(_hlslpp256_castsi256_ps(_hlslpp256_and_si128(i, log2_mant)), f8_1);
+		n256 m = _hlslpp256_or_ps(_hlslpp256_castsi256_ps(_hlslpp256_and_si128(i, log2_mant)), _hlslpp256_set1_ps(1.0f));
 
 		n256 p;
 		// Minimax polynomial fit of log2(x)/(x - 1), for x in range [1, 2[
@@ -84,29 +88,33 @@ hlslpp_module_export namespace hlslpp
 		p = _hlslpp256_madd_ps(m, p, log2_c0);
 
 		// This effectively increases the polynomial degree by one, but ensures that log2(1) == 0
-		p = _hlslpp256_mul_ps(p, _hlslpp256_sub_ps(m, f8_1));
+		p = _hlslpp256_mul_ps(p, _hlslpp256_sub_ps(m, _hlslpp256_set1_ps(1.0f)));
 
 		n256 result = _hlslpp256_add_ps(p, e);
 
 		// We can't compute a logarithm beyond this value, so we'll mark it as -infinity to indicate close to 0
+		const n256 minusinf = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0xff800000));
 		n256 ltminus127 = _hlslpp256_cmple_ps(result, log2_minus127);
-		result = _hlslpp256_sel_ps(result, f8_minusinf, ltminus127);
+		result = _hlslpp256_sel_ps(result, minusinf, ltminus127);
 
 		// Check for negative values and return NaN
-		n256 lt0 = _hlslpp256_cmplt_ps(x, f8_0);
-		result = _hlslpp256_sel_ps(result, f8_NaN, lt0);
+		const n256 nan = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7fffffff));
+		n256 lt0 = _hlslpp256_cmplt_ps(x, _hlslpp256_setzero_ps());
+		result = _hlslpp256_sel_ps(result, nan, lt0);
 
 		return result;
 	}
 
 	hlslpp_inline n256 _hlslpp256_log10_ps(n256 x)
 	{
-		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), f8_invlog210);
+		const n256 log10_2 = _hlslpp256_set1_ps(0.30102999566398119521f); // log10(2)
+		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), log10_2);
 	}
 
 	hlslpp_inline n256 _hlslpp256_log_ps(n256 x)
 	{
-		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), f8_invlog2e);
+		const n256 ln2 = _hlslpp256_set1_ps(0.69314718055994530942f); // ln(2)
+		return _hlslpp256_mul_ps(_hlslpp256_log2_ps(x), ln2);
 	}
 
 	// See http://jrfonseca.blogspot.co.uk/2008/09/fast-sse2-pow-tables-or-polynomials.html for derivation
@@ -131,7 +139,7 @@ hlslpp_module_export namespace hlslpp
 		x = _hlslpp256_max_ps(x, exp2_minus127);
 
 		// ipart = int(x - 0.5)
-		ipart = _hlslpp256_cvtps_epi32(_hlslpp256_sub_ps(x, f8_05));
+		ipart = _hlslpp256_cvtps_epi32(_hlslpp256_sub_ps(x, _hlslpp256_set1_ps(0.5f)));
 
 		// fpart = x - ipart
 		fpart = _hlslpp256_sub_ps(x, _hlslpp256_cvtepi32_ps(ipart));
@@ -151,7 +159,8 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n256 _hlslpp256_exp_ps(n256 x)
 	{
-		return _hlslpp256_exp2_ps(_hlslpp256_mul_ps(x, f8_log2e));
+		const n256 log2e = _hlslpp256_set1_ps(1.44269504088896340736f); // log2(e)
+		return _hlslpp256_exp2_ps(_hlslpp256_mul_ps(x, log2e));
 	}
 
 	// https://www.khronos.org/registry/OpenGL-Refpages/gl4/html/smoothstep.xhtml
@@ -162,7 +171,7 @@ hlslpp_module_export namespace hlslpp
 	hlslpp_inline n256 _hlslpp256_smoothstep_ps(n256 edge0, n256 edge1, n256 x)
 	{
 		x = _hlslpp256_sat_ps(_hlslpp256_div_ps(_hlslpp256_sub_ps(x, edge0), _hlslpp256_sub_ps(edge1, edge0))); // x = saturate((x - edge0) / (edge1 - edge0))
-		n256 result = _hlslpp256_mul_ps(_hlslpp256_mul_ps(x, x), _hlslpp256_sub_ps(f8_3, _hlslpp256_add_ps(x, x))); // result = x^2(3 - 2x)
+		n256 result = _hlslpp256_mul_ps(_hlslpp256_mul_ps(x, x), _hlslpp256_sub_ps(_hlslpp256_set1_ps(3.0f), _hlslpp256_add_ps(x, x))); // result = x^2(3 - 2x)
 		return result;
 	}
 
@@ -179,24 +188,26 @@ hlslpp_module_export namespace hlslpp
 		// Uses a minimax polynomial fitted to the [-pi/2, pi/2] range
 	inline n256 _hlslpp256_sin_ps(n256 x)
 	{
-		const n256 sin_c1 = f8_1;
+		const n256 sin_c1 = _hlslpp256_set1_ps(1.0f);
 		const n256 sin_c3 = _hlslpp256_set1_ps(-1.6665578e-1f);
 		const n256 sin_c5 = _hlslpp256_set1_ps( 8.3109378e-3f);
 		const n256 sin_c7 = _hlslpp256_set1_ps(-1.84477486e-4f);
 
 		// Range reduction (into [-pi, pi] range)
 		// Formula is x = x - round(x / 2pi) * 2pi
+		const n256 twoPi = _hlslpp256_set1_ps(6.28318530f);
+		const n256 invTwoPi = _hlslpp256_set1_ps(0.15915494f);
+		x = _hlslpp256_subm_ps(x, _hlslpp256_round_ps(_hlslpp256_mul_ps(x, invTwoPi)), twoPi);
 
-		x = _hlslpp256_subm_ps(x, _hlslpp256_round_ps(_hlslpp256_mul_ps(x, f8_inv2pi)), f8_2pi);
-
-		n256 gtpi2      = _hlslpp256_cmpgt_ps(x, f8_pi2);
-		n256 ltminusPi2 = _hlslpp256_cmplt_ps(x, f8_minusPi2);
+		n256 gtpi2      = _hlslpp256_cmpgt_ps(x, _hlslpp256_set1_ps(1.57079632f));
+		n256 ltminusPi2 = _hlslpp256_cmplt_ps(x, _hlslpp256_set1_ps(-1.57079632f));
 
 		n256 ox = x;
 
 		// Use identities/mirroring to remap into the range of the minimax polynomial
-		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(f8_pi, ox), gtpi2);
-		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(f8_minusPi, ox), ltminusPi2);
+		const n256 minusPi = _hlslpp256_set1_ps(-3.14159265f);
+		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(_hlslpp256_set1_ps(3.14159265f), ox), gtpi2);
+		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(minusPi, ox), ltminusPi2);
 
 		n256 x2 = _hlslpp256_mul_ps(x, x);
 		n256 result;
@@ -213,7 +224,7 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n256 _hlslpp256_cos_ps(n256 x)
 	{
-		return _hlslpp256_sin_ps(_hlslpp256_sub_ps(f8_pi2, x));
+		return _hlslpp256_sin_ps(_hlslpp256_sub_ps(_hlslpp256_set1_ps(1.57079632f), x));
 	}
 
 #endif
@@ -223,7 +234,7 @@ hlslpp_module_export namespace hlslpp
 	// Uses a minimax polynomial fitted to the [-pi/4, pi/4] range
 	inline n256 _hlslpp256_tan_ps(n256 x)
 	{
-		const n256 tan_c1 = f8_1;
+		const n256 tan_c1 = _hlslpp256_set1_ps(1.0f);
 		const n256 tan_c3 = _hlslpp256_set1_ps(3.329923284e-1f);
 		const n256 tan_c5 = _hlslpp256_set1_ps(1.374784343e-1f);
 		const n256 tan_c7 = _hlslpp256_set1_ps(3.769634481e-2f);
@@ -231,15 +242,17 @@ hlslpp_module_export namespace hlslpp
 
 		// Range reduction (into [-pi/2, pi/2] range)
 		// Formula is x = x - round(x / pi) * pi
+		const n256 invPi = _hlslpp256_set1_ps(0.31830988f);
+		x = _hlslpp256_subm_ps(x, _hlslpp256_round_ps(_hlslpp256_mul_ps(x, invPi)), _hlslpp256_set1_ps(3.14159265f));
 
-		x = _hlslpp256_subm_ps(x, _hlslpp256_round_ps(_hlslpp256_mul_ps(x, f8_invPi)), f8_pi);
-
-		n256 gtPi4      = _hlslpp256_cmpgt_ps(x, f8_pi4);
-		n256 ltMinusPi4 = _hlslpp256_cmplt_ps(x, f8_minusPi4);
+		const n256 piOver4 = _hlslpp256_set1_ps(0.78539816f);
+		const n256 minusPiOver4 = _hlslpp256_set1_ps(-0.78539816f);
+		n256 gtPi4      = _hlslpp256_cmpgt_ps(x, piOver4);
+		n256 ltMinusPi4 = _hlslpp256_cmplt_ps(x, minusPiOver4);
 		n256 gtltPi4    = _hlslpp256_or_ps(gtPi4, ltMinusPi4);
 
-		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(f8_pi2, x), gtPi4);
-		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(f8_minusPi2, x), ltMinusPi4);
+		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(_hlslpp256_set1_ps(1.57079632f), x), gtPi4);
+		x = _hlslpp256_sel_ps(x, _hlslpp256_sub_ps(_hlslpp256_set1_ps(-1.57079632f), x), ltMinusPi4);
 
 		n256 x2 = _hlslpp256_mul_ps(x, x);
 		n256 centerResult;
@@ -249,7 +262,7 @@ hlslpp_module_export namespace hlslpp
 		centerResult = _hlslpp256_madd_ps(x2, centerResult, tan_c1);
 		centerResult = _hlslpp256_mul_ps(centerResult, x);				// Valid within [-pi/4, pi/4]
 
-		n256 lateralResult = _hlslpp256_div_ps(f8_1, centerResult); // Valid in [-pi/2, -pi/4) U (pi/4, pi/2]
+		n256 lateralResult = _hlslpp256_div_ps(_hlslpp256_set1_ps(1.0f), centerResult); // Valid in [-pi/2, -pi/4) U (pi/4, pi/2]
 
 		n256 result = _hlslpp256_sel_ps(centerResult, lateralResult, gtltPi4);
 
@@ -264,7 +277,7 @@ hlslpp_module_export namespace hlslpp
 	// SSE : 1.54972076e-6
 	inline n256 _hlslpp256_acos_ps(n256 x)
 	{
-		const n256 asinacos_c0 = f8_pi2;
+		const n256 asinacos_c0 = _hlslpp256_set1_ps(1.57079632f);
 		const n256 asinacos_c1 = _hlslpp256_set1_ps(-2.145329213e-1f);
 		const n256 asinacos_c2 = _hlslpp256_set1_ps(8.797308928e-2f);
 		const n256 asinacos_c3 = _hlslpp256_set1_ps(-4.513026638e-2f);
@@ -273,10 +286,10 @@ hlslpp_module_export namespace hlslpp
 
 		// We use the trigonometric identity acos(x) = pi - acos(-x) to mirror [0, 1]
 		// into the [-1, 0] range
-		n256 ltZero = _hlslpp256_cmplt_ps(x, f8_0);
+		n256 ltZero = _hlslpp256_cmplt_ps(x, _hlslpp256_setzero_ps());
 		x = _hlslpp256_sel_ps(x, _hlslpp256_neg_ps(x), ltZero);
 
-		n256 sqrt1minusx = _hlslpp256_sqrt_ps(_hlslpp256_sub_ps(f8_1, x));
+		n256 sqrt1minusx = _hlslpp256_sqrt_ps(_hlslpp256_sub_ps(_hlslpp256_set1_ps(1.0f), x));
 
 		n256 result;
 		result = _hlslpp256_madd_ps(x, asinacos_c5, asinacos_c4);
@@ -286,10 +299,11 @@ hlslpp_module_export namespace hlslpp
 		result = _hlslpp256_madd_ps(x, result, asinacos_c0);
 		result = _hlslpp256_mul_ps(result, sqrt1minusx);
 
-		result = _hlslpp256_sel_ps(result, _hlslpp256_sub_ps(f8_pi, result), ltZero); // Select the [0, 1] or [-1, 0] result
+		result = _hlslpp256_sel_ps(result, _hlslpp256_sub_ps(_hlslpp256_set1_ps(3.14159265f), result), ltZero); // Select the [0, 1] or [-1, 0] result
 
-		n256 gtltOne = _hlslpp256_cmpgt_ps(_hlslpp256_abs_ps(x), f8_1);	// > 1 || < -1
-		result = _hlslpp256_sel_ps(result, f8_NaN, gtltOne);			// Select NaN if input out of range
+		const n256 nan = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7fffffff));
+		n256 gtltOne = _hlslpp256_cmpgt_ps(_hlslpp256_abs_ps(x), _hlslpp256_set1_ps(1.0f));	// > 1 || < -1
+		result = _hlslpp256_sel_ps(result, nan, gtltOne);			// Select NaN if input out of range
 
 		return result;
 	}
@@ -302,7 +316,7 @@ hlslpp_module_export namespace hlslpp
 	// SSE : 1.5348196e-6
 	inline n256 _hlslpp256_asin_ps(n256 x)
 	{
-		const n256 asinacos_c0 = f8_pi2;
+		const n256 asinacos_c0 = _hlslpp256_set1_ps(1.57079632f);
 		const n256 asinacos_c1 = _hlslpp256_set1_ps(-2.145329213e-1f);
 		const n256 asinacos_c2 = _hlslpp256_set1_ps(8.797308928e-2f);
 		const n256 asinacos_c3 = _hlslpp256_set1_ps(-4.513026638e-2f);
@@ -310,10 +324,10 @@ hlslpp_module_export namespace hlslpp
 		const n256 asinacos_c5 = _hlslpp256_set1_ps(-4.360132611e-3f);
 
 		// We use the trigonometric identity asin(x) = -asin(-x) to mirror [0, 1] into the [-1, 0] range
-		n256 ltZero = _hlslpp256_cmplt_ps(x, f8_0);
+		n256 ltZero = _hlslpp256_cmplt_ps(x, _hlslpp256_setzero_ps());
 		x = _hlslpp256_sel_ps(x, _hlslpp256_neg_ps(x), ltZero);
 
-		n256 sqrt1minusx = _hlslpp256_sqrt_ps(_hlslpp256_sub_ps(f8_1, x));
+		n256 sqrt1minusx = _hlslpp256_sqrt_ps(_hlslpp256_sub_ps(_hlslpp256_set1_ps(1.0f), x));
 
 		n256 result;
 		result = _hlslpp256_madd_ps(x, asinacos_c5, asinacos_c4);
@@ -321,12 +335,13 @@ hlslpp_module_export namespace hlslpp
 		result = _hlslpp256_madd_ps(x, result, asinacos_c2);
 		result = _hlslpp256_madd_ps(x, result, asinacos_c1);
 		result = _hlslpp256_madd_ps(x, result, asinacos_c0);
-		result = _hlslpp256_subm_ps(f8_pi2, result, sqrt1minusx); // pi/2 - result * sqrt(1 - x)
+		result = _hlslpp256_subm_ps(_hlslpp256_set1_ps(1.57079632f), result, sqrt1minusx); // pi/2 - result * sqrt(1 - x)
 
 		result = _hlslpp256_sel_ps(result, _hlslpp256_neg_ps(result), ltZero);	// Select the [0, 1] or [-1, 0] result
 
-		n256 gtltOne = _hlslpp256_cmpgt_ps(_hlslpp256_abs_ps(x), f8_1);		// > 1 || < -1
-		result = _hlslpp256_sel_ps(result, f8_NaN, gtltOne);				// Select NaN if input out of range
+		const n256 nan = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7fffffff));
+		n256 gtltOne = _hlslpp256_cmpgt_ps(_hlslpp256_abs_ps(x), _hlslpp256_set1_ps(1.0f));		// > 1 || < -1
+		result = _hlslpp256_sel_ps(result, nan, gtltOne);				// Select NaN if input out of range
 
 		return result;
 	}
@@ -339,17 +354,17 @@ hlslpp_module_export namespace hlslpp
 	// SSE : 2.74181366e-6
 	inline n256 _hlslpp256_atan_ps(n256 x)
 	{
-		const n256 atan_c1 = f8_1;
+		const n256 atan_c1 = _hlslpp256_set1_ps(1.0f);
 		const n256 atan_c3 = _hlslpp256_set1_ps(-3.329452768e-1f);
 		const n256 atan_c5 = _hlslpp256_set1_ps(1.949865716e-1f);
 		const n256 atan_c7 = _hlslpp256_set1_ps(-1.192157627e-1f);
 		const n256 atan_c9 = _hlslpp256_set1_ps(5.506335136e-2f);
 		const n256 atan_c11 = _hlslpp256_set1_ps(-1.249072006e-2f);
 
-		n256 ltgtOne = _hlslpp256_cmpgt_ps(_hlslpp256_abs_ps(x), f8_1); // Check if outside the [-1, 1] range
-		n256 gtOne = _hlslpp256_cmpgt_ps(x, f8_1);				 // Check if input > 1 (as we need to select the constant later)
+		n256 ltgtOne = _hlslpp256_cmpgt_ps(_hlslpp256_abs_ps(x), _hlslpp256_set1_ps(1.0f)); // Check if outside the [-1, 1] range
+		n256 gtOne = _hlslpp256_cmpgt_ps(x, _hlslpp256_set1_ps(1.0f));				 // Check if input > 1 (as we need to select the constant later)
 
-		x = _hlslpp256_sel_ps(x, _hlslpp256_div_ps(f8_1, x), ltgtOne);
+		x = _hlslpp256_sel_ps(x, _hlslpp256_div_ps(_hlslpp256_set1_ps(1.0f), x), ltgtOne);
 
 		n256 x2 = _hlslpp256_mul_ps(x, x);
 		n256 result;
@@ -364,7 +379,7 @@ hlslpp_module_export namespace hlslpp
 		// if(x >  1)		return pi/2 - result
 		// if(x < -1)		return -pi/2 - result
 
-		n256 outRangeK = _hlslpp256_sel_ps(f8_minusPi2, f8_pi2, gtOne);
+		n256 outRangeK = _hlslpp256_sel_ps(_hlslpp256_set1_ps(-1.57079632f), _hlslpp256_set1_ps(1.57079632f), gtOne);
 		n256 outRangeResult = _hlslpp256_sub_ps(outRangeK, result);
 
 		result = _hlslpp256_sel_ps(result, outRangeResult, ltgtOne);
@@ -387,8 +402,8 @@ hlslpp_module_export namespace hlslpp
 		n256 isylt0 = _hlslpp256_cmplt_ps(y, _hlslpp256_setzero_ps()); // y < 0
 
 		n256 atanydivx = _hlslpp256_atan_ps(_hlslpp256_div_ps(y, x)); // atan(y / x)
-		n256 atanydivxpluspi = _hlslpp256_add_ps(atanydivx, f8_pi);   // atan(y / x) + pi
-		n256 atanydivxminuspi = _hlslpp256_sub_ps(atanydivx, f8_pi);  // atan(y / x) - pi
+		n256 atanydivxpluspi = _hlslpp256_add_ps(atanydivx, _hlslpp256_set1_ps(3.14159265f));   // atan(y / x) + pi
+		n256 atanydivxminuspi = _hlslpp256_sub_ps(atanydivx, _hlslpp256_set1_ps(3.14159265f));  // atan(y / x) - pi
 
 		n256 isxlt0yge0 = _hlslpp256_and_ps(isxlt0, isyge0);
 		n256 isxlt0ylt0 = _hlslpp256_and_ps(isxlt0, isylt0);
@@ -396,12 +411,12 @@ hlslpp_module_export namespace hlslpp
 		n256 isxeq0ylt0 = _hlslpp256_and_ps(isxeq0, isylt0);
 
 		// If x == 0 and y == 0, return NaN
-		n256 result = f8_NaN;
-		result = _hlslpp256_sel_ps(result, atanydivx, isxgt0);
+		const n256 nan = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7fffffff));
+		n256 result = _hlslpp256_sel_ps(nan, atanydivx, isxgt0);
 		result = _hlslpp256_sel_ps(result, atanydivxpluspi, isxlt0yge0);
 		result = _hlslpp256_sel_ps(result, atanydivxminuspi, isxlt0ylt0);
-		result = _hlslpp256_sel_ps(result, f8_pi2, isxeq0ygt0);
-		result = _hlslpp256_sel_ps(result, f8_minusPi2, isxeq0ylt0);
+		result = _hlslpp256_sel_ps(result, _hlslpp256_set1_ps(1.57079632f), isxeq0ygt0);
+		result = _hlslpp256_sel_ps(result, _hlslpp256_set1_ps(-1.57079632f), isxeq0ylt0);
 		return result;
 	}
 
@@ -414,7 +429,7 @@ hlslpp_module_export namespace hlslpp
 	{
 		n256 expx = _hlslpp256_exp_ps(x);
 		n256 exp_minusx = _hlslpp256_rcp_ps(expx);
-		return _hlslpp256_mul_ps(_hlslpp256_sub_ps(expx, exp_minusx), f8_05);
+		return _hlslpp256_mul_ps(_hlslpp256_sub_ps(expx, exp_minusx), _hlslpp256_set1_ps(0.5f));
 	}
 
 #endif
@@ -426,7 +441,7 @@ hlslpp_module_export namespace hlslpp
 	{
 		n256 expx = _hlslpp256_exp_ps(x);
 		n256 exp_minusx = _hlslpp256_rcp_ps(expx);
-		return _hlslpp256_mul_ps(_hlslpp256_add_ps(expx, exp_minusx), f8_05);
+		return _hlslpp256_mul_ps(_hlslpp256_add_ps(expx, exp_minusx), _hlslpp256_set1_ps(0.5f));
 	}
 
 #endif
@@ -445,7 +460,8 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline n256 _hlslpp256_reflect8_ps(n256 i, n256 n)
 	{
-		return _hlslpp256_sub_ps(i, _hlslpp256_mul_ps(f8_2, _hlslpp256_mul_ps(n, _hlslpp256_perm_xxxx_xxxx_ps(_hlslpp256_dot8_ps(i, n)))));
+		const n256 projection = _hlslpp256_mul_ps(n, _hlslpp256_perm_xxxx_xxxx_ps(_hlslpp256_dot8_ps(i, n)));
+		return _hlslpp256_sub_ps(i, _hlslpp256_add_ps(projection, projection));
 	}
 
 	hlslpp_inline n256 _hlslpp256_refract8_ps(n256 i, n256 n, n128 ior)
@@ -457,8 +473,8 @@ hlslpp_module_export namespace hlslpp
 		n256 ior8 = _hlslpp256_set128_ps(ior, ior);
 
 		n256 ior2      = _hlslpp256_mul_ps(ior8, ior8);             // ior^2
-		n256 invNdotI2 = _hlslpp256_subm_ps(f8_1, NdotI4, NdotI4);  // 1.0 - dot(n, i)^2
-		n256 k         = _hlslpp256_subm_ps(f8_1, ior2, invNdotI2); // k = 1.0 - ior^2 * (1.0 - dot(n, i)^2)
+		n256 invNdotI2 = _hlslpp256_subm_ps(_hlslpp256_set1_ps(1.0f), NdotI4, NdotI4);  // 1.0 - dot(n, i)^2
+		n256 k         = _hlslpp256_subm_ps(_hlslpp256_set1_ps(1.0f), ior2, invNdotI2); // k = 1.0 - ior^2 * (1.0 - dot(n, i)^2)
 
 		n256 sqrtK          = _hlslpp256_sqrt_ps(k);                       // sqrt(k)
 		n256 iorNdotISqrtk  = _hlslpp256_madd_ps(ior8, NdotI4, sqrtK);     // ior * dot(n, i) + sqrt(k)
@@ -585,13 +601,13 @@ hlslpp_module_export namespace hlslpp
 
 	// Pre-increment
 
-	hlslpp_inline float8& operator ++ (float8& f) { f = f + float8(f8_1); return f; }
-	hlslpp_inline float8& operator -- (float8& f) { f = f - float8(f8_1); return f; }
+	hlslpp_inline float8& operator ++ (float8& f) { f = f + float8(_hlslpp256_set1_ps(1.0f)); return f; }
+	hlslpp_inline float8& operator -- (float8& f) { f = f - float8(_hlslpp256_set1_ps(1.0f)); return f; }
 
 	// Post-increment
 
-	hlslpp_inline float8 operator ++ (float8& f, int) { float8 tmp = f; f = f + float8(f8_1); return tmp; }
-	hlslpp_inline float8 operator -- (float8& f, int) { float8 tmp = f; f = f - float8(f8_1); return tmp; }
+	hlslpp_inline float8 operator ++ (float8& f, int) { float8 tmp = f; f = f + float8(_hlslpp256_set1_ps(1.0f)); return tmp; }
+	hlslpp_inline float8 operator -- (float8& f, int) { float8 tmp = f; f = f - float8(_hlslpp256_set1_ps(1.0f)); return tmp; }
 
 	//------------------------------------------------------------------------------------------------------------------------
 	// float1 and swizzle1 need special overloads to disambiguate between our operators/functions and built-in float operators
@@ -654,7 +670,7 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline_nodiscard float8 cosh(const float8& f) { return float8(_hlslpp256_cosh_ps(f.vec)); }
 
-	hlslpp_inline_nodiscard float8 degrees(const float8& f) { return float8(_hlslpp256_mul_ps(f.vec, f8_rad2deg)); }
+	hlslpp_inline_nodiscard float8 degrees(const float8& f) { return float8(_hlslpp256_mul_ps(f.vec, _hlslpp256_set1_ps(constants_float::rad2deg))); }
 
 	hlslpp_inline_nodiscard float1 dot(const float8& f1, const float8& f2) { return float1(_hlslpp256_low_ps(_hlslpp256_dot8_ps(f1.vec, f2.vec))); }
 
@@ -668,11 +684,11 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline_nodiscard float8 frac(const float8& f) { return float8(_hlslpp256_frac_ps(f.vec)); }
 
-	hlslpp_inline_nodiscard float8 isfinite(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isfinite_ps(f.vec), f8_1)); }
+	hlslpp_inline_nodiscard float8 isfinite(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isfinite_ps(f.vec), _hlslpp256_set1_ps(1.0f))); }
 
-	hlslpp_inline_nodiscard float8 isinf(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isinf_ps(f.vec), f8_1)); }
+	hlslpp_inline_nodiscard float8 isinf(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isinf_ps(f.vec), _hlslpp256_set1_ps(1.0f))); }
 
-	hlslpp_inline_nodiscard float8 isnan(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isnan_ps(f.vec), f8_1)); }
+	hlslpp_inline_nodiscard float8 isnan(const float8& f) { return float8(_hlslpp256_and_ps(_hlslpp256_isnan_ps(f.vec), _hlslpp256_set1_ps(1.0f))); }
 
 	hlslpp_inline_nodiscard float1 length(const float8& f) { return float1(_hlslpp256_low_ps(_hlslpp256_sqrt_ps(_hlslpp256_dot8_ps(f.vec, f.vec)))); }
 
@@ -702,7 +718,7 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline_nodiscard float8 pow(const float8& f1, const float8& f2) { return float8(_hlslpp256_exp2_ps(_hlslpp256_mul_ps(f2.vec, _hlslpp256_log2_ps(f1.vec)))); }
 
-	hlslpp_inline_nodiscard float8 radians(const float8& f) { return float8(_hlslpp256_mul_ps(f.vec, f8_deg2rad)); }
+	hlslpp_inline_nodiscard float8 radians(const float8& f) { return float8(_hlslpp256_mul_ps(f.vec, _hlslpp256_set1_ps(constants_float::deg2rad))); }
 
 	hlslpp_inline_nodiscard float8 rcp(const float8& f) { return float8(_hlslpp256_rcp_ps(f.vec)); }
 

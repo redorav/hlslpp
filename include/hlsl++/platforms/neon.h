@@ -58,6 +58,10 @@
 	#define vcgeq_f64(x, y) neon_fcmgeq64(x, y)
 #endif
 
+#if !defined(vnegq_f64)
+	#define vnegq_f64(x) neon_fnegq64(x)
+#endif
+
 #if !defined(vabsq_f64)
 	#define vabsq_f64(x) neon_fabsq64(x)
 #endif
@@ -403,7 +407,7 @@ hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)
 #define _hlslpp_frac_ps(x)						vsubq_f32((x), vrndmq_f32(x))
 
 #define _hlslpp_clamp_ps(x, minx, maxx)			vmaxq_f32(vminq_f32((x), (maxx)), (minx))
-#define _hlslpp_sat_ps(x)						vmaxq_f32(vminq_f32((x), f4_1), _hlslpp_setzero_ps())
+#define _hlslpp_sat_ps(x)						vmaxq_f32(vminq_f32((x), vmovq_n_f32(1.0f)), _hlslpp_setzero_ps())
 
 // http://codesuppository.blogspot.co.uk/2015/02/sse2neonh-porting-guide-and-header-file.html
 #define _hlslpp_and_ps(x, y)					vandq_f32((x), (y))
@@ -566,7 +570,7 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp_blend_epi32(x, y, mask)			vbslq_s32(vmov4q_n_u32(~(((mask) & 1) * 0xffffffff), ~((((mask) >> 1) & 1) * 0xffffffff), ~((((mask) >> 2) & 1) * 0xffffffff), ~((((mask) >> 3) & 1) * 0xffffffff)), (x), (y))
 
 #define _hlslpp_clamp_epi32(x, minx, maxx)		vmaxq_s32(vminq_s32((x), (maxx)), (minx))
-#define _hlslpp_sat_epi32(x)					vmaxq_s32(vminq_s32((x), i4_1), _hlslpp_setzero_epi32())
+#define _hlslpp_sat_epi32(x)					vmaxq_s32(vminq_s32((x), vmovq_n_s32(1)), _hlslpp_setzero_epi32())
 
 #define _hlslpp_and_si128(x, y)					vandq_s32((x), (y))
 #define _hlslpp_andnot_si128(x, y)				vandq_s32((y), (x))
@@ -736,7 +740,7 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_blend_epu32(x, y, mask)			vbslq_u32(vmov4q_n_u32(~(((mask) & 1) * 0xffffffff), ~((((mask) >> 1) & 1) * 0xffffffff), ~((((mask) >> 2) & 1) * 0xffffffff), ~((((mask) >> 3) & 1) * 0xffffffff)), (x), (y))
 
 #define _hlslpp_clamp_epu32(x, minx, maxx)		vmaxq_u32(vminq_u32((x), (maxx)), (minx))
-#define _hlslpp_sat_epu32(x)					vminq_u32((x), u4_1)
+#define _hlslpp_sat_epu32(x)					vminq_u32((x), vmovq_n_u32(1u))
 
 #define _hlslpp_perm_epu32(x, X, Y, Z, W)		hlslpp::permute_uint<X, Y, Z, W>((x))
 #define _hlslpp_shuffle_epu32(x, y, X, Y, A, B)	vshufq_u32((x), (y), X, Y, A, B)
@@ -887,7 +891,7 @@ hlslpp_inline float64x2_t vrsqrtq_f64(float64x2_t x)
 
 #define _hlslpp_rcp_pd(x)						vrcpq_f64(x)
 
-#define _hlslpp_neg_pd(x)						veorq_u64(vreinterpretq_u32_f32(x), d2negativeMask)
+#define _hlslpp_neg_pd(x)						vnegq_f64((x))
 
 #define _hlslpp_madd_pd(x, y, z)				vmlaq_f64((z), (x), (y))
 #define _hlslpp_msub_pd(x, y, z)				_hlslpp_neg_pd(vmlsq_f64((z), (x), (y))) // Negate because vmlsq_f32 does z - x * y and we want x * y - z

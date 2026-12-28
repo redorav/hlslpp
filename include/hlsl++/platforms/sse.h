@@ -104,7 +104,7 @@ typedef __m512i n512i;
 
 // The following are alternatives but have been measured to be slower
 // _mm_sub_ps(_hlslpp_setzero_ps(), x);			// Slowest
-// _mm_mul_ps(f4_minus1, x);	// Slower
+// _mm_mul_ps(_mm_set1_ps(-1.0f), x);	// Slower
 #define _hlslpp_neg_ps(x)						_mm_xor_ps((x), _mm_castsi128_ps(_mm_set1_epi32(0x80000000u)))
 
 // https://wunkolo.github.io/post/2022/10/vfixupimm-signum/
@@ -215,7 +215,7 @@ hlslpp_inline __m128 _hlslpp_round_ps(__m128 x)
 
 #define _hlslpp_and_ps(x, y)					_mm_and_ps((x), (y))
 #define _hlslpp_andnot_ps(x, y)					_mm_andnot_ps((x), (y))
-#define _hlslpp_not_ps(x)						_mm_andnot_ps((x), f4_fff)
+#define _hlslpp_not_ps(x)						_mm_andnot_ps((x), _mm_castsi128_ps(_mm_set1_epi32(-1)))
 #define _hlslpp_or_ps(x, y)						_mm_or_ps((x), (y))
 #define _hlslpp_xor_ps(x, y)					_mm_xor_ps((x), (y))
 
@@ -426,7 +426,7 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 // The following are alternatives but have been measured to be slower
 // _mm_sub_ps(f4zero, x);			// Slowest
 // _mm_mul_ps(f4minusOne, x);		// Slower
-#define _hlslpp256_neg_ps(x)						_mm256_xor_ps((x), f8negativeMask)
+#define _hlslpp256_neg_ps(x)						_mm256_xor_ps((x), _mm256_castsi256_ps(_mm256_set1_epi32(0x80000000)))
 
 // https://wunkolo.github.io/post/2022/10/vfixupimm-signum/
 #if defined(__AVX512F__) && defined(__AVX512VL__)
@@ -448,7 +448,7 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #endif
 
 // Reference http://www.liranuna.com/sse-intrinsics-optimizations-in-popular-compilers/
-#define _hlslpp256_abs_ps(x)						_mm256_and_ps(f8absMask, (x))
+#define _hlslpp256_abs_ps(x)						_mm256_and_ps(_mm256_castsi256_ps(_mm256_set1_epi32(0x7fffffff)), (x))
 
 #define _hlslpp256_sqrt_ps(x)						_mm256_sqrt_ps((x))
 #define _hlslpp256_rsqrt_ps(x)						_mm256_rsqrt_ps((x))
@@ -476,11 +476,11 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp256_frac_ps(x)						_mm256_sub_ps((x), _hlslpp256_floor_ps(x))
 
 #define _hlslpp256_clamp_ps(x, minx, maxx)			_mm256_max_ps(_mm256_min_ps((x), (maxx)), (minx))
-#define _hlslpp256_sat_ps(x)						_mm256_max_ps(_mm256_min_ps((x), f8_1), f8_0)
+#define _hlslpp256_sat_ps(x)						_mm256_max_ps(_mm256_min_ps((x), _mm256_set1_ps(1.0f)), _hlslpp256_setzero_ps())
 
 #define _hlslpp256_and_ps(x, y)						_mm256_and_ps((x), (y))
 #define _hlslpp256_andnot_ps(x, y)					_mm256_andnot_ps((x), (y))
-#define _hlslpp256_not_ps(x, y)						_mm256_andnot_ps((x), f8_fff)
+#define _hlslpp256_not_ps(x, y)						_mm256_andnot_ps((x), _mm256_castsi256_ps(_mm256_set1_epi32(0xffffffff)))
 #define _hlslpp256_or_ps(x, y)						_mm256_or_ps((x), (y))
 #define _hlslpp256_xor_ps(x, y)						_mm256_xor_ps((x), (y))
 
@@ -675,7 +675,7 @@ hlslpp_inline void _hlslpp256_transpose4x4_ps(n256& o0, n256& o1, const n256& x0
 #define _hlslpp512_neg_ps(x)						_mm512_xor_ps((x), _mm512_castsi512_ps(_mm512_set1_epi32(0x80000000)))
 
 // http://www.liranuna.com/sse-intrinsics-optimizations-in-popular-compilers/
-//#define _hlslpp512_sign_ps(x)						_hlslpp512_and_ps(_hlslpp512_or_ps(_hlslpp512_and_ps((x), f4_minus1), f4_1), _hlslpp512_cmpneq_ps((x), _hlslpp512_setzero_ps()))
+//#define _hlslpp512_sign_ps(x)						_hlslpp512_and_ps(_hlslpp512_or_ps(_hlslpp512_and_ps((x), _hlslpp512_set1_ps(-1.0f)), _hlslpp512_set1_ps(1.0f)), _hlslpp512_cmpneq_ps((x), _hlslpp512_setzero_ps()))
 
 #define _hlslpp512_madd_ps(x, y, z)					_mm512_fmadd_ps((x), (y), (z)) // x * y + z
 #define _hlslpp512_msub_ps(x, y, z)					_mm512_fmsub_ps((x), (y), (z)) // x * y - z
@@ -717,7 +717,7 @@ hlslpp_inline void _hlslpp256_transpose4x4_ps(n256& o0, n256& o1, const n256& x0
 
 #define _hlslpp512_and_ps(x, y)						_mm512_and_ps((x), (y))
 #define _hlslpp512_andnot_ps(x, y)					_mm512_andnot_ps((x), (y))
-#define _hlslpp512_not_ps(x)						_mm512_andnot_ps((x), f4_fff)
+#define _hlslpp512_not_ps(x)						_mm512_andnot_ps((x), _mm512_castsi512_ps(_mm512_set1_epi32(-1)))
 #define _hlslpp512_or_ps(x, y)						_mm512_or_ps((x), (y))
 #define _hlslpp512_xor_ps(x, y)						_mm512_xor_ps((x), (y))
 
@@ -891,7 +891,7 @@ hlslpp_inline n128i _hlslpp_mul_epi32(n128i x, n128i y)
 #endif
 
 #define _hlslpp_cmpeq_epi32(x, y)				_mm_cmpeq_epi32((x), (y))
-#define _hlslpp_cmpneq_epi32(x, y)				_mm_andnot_si128(_mm_cmpeq_epi32((x), (y)), i4fffMask)
+#define _hlslpp_cmpneq_epi32(x, y)				_mm_andnot_si128(_mm_cmpeq_epi32((x), (y)), _mm_set1_epi32(-1))
 
 #define _hlslpp_cmpgt_epi32(x, y)				_mm_cmpgt_epi32((x), (y))
 #define _hlslpp_cmpge_epi32(x, y)				_mm_or_si128(_mm_cmpgt_epi32((x), (y)), _mm_cmpeq_epi32((x), (y)))
@@ -903,7 +903,7 @@ hlslpp_inline n128i _hlslpp_mul_epi32(n128i x, n128i y)
 
 #define _hlslpp_max_epi32(x, y)					_mm_max_epi32((x), (y))
 #define _hlslpp_min_epi32(x, y)					_mm_min_epi32((x), (y))
-#define _hlslpp_sat_epi32(x)					_mm_max_epi32(_mm_min_epi32((x), i4_1), _hlslpp_setzero_epi32())
+#define _hlslpp_sat_epi32(x)					_mm_max_epi32(_mm_min_epi32((x), _mm_set1_epi32(1)), _hlslpp_setzero_epi32())
 
 #else
 
@@ -978,7 +978,7 @@ namespace hlslpp
 
 #define _hlslpp_and_si128(x, y)					_mm_and_si128((x), (y))
 #define _hlslpp_andnot_si128(x, y)				_mm_andnot_si128((x), (y))
-#define _hlslpp_not_si128(x)					_mm_andnot_si128((x), i4fffMask)
+#define _hlslpp_not_si128(x)					_mm_andnot_si128((x), _mm_set1_epi32(-1))
 #define _hlslpp_or_si128(x, y)					_mm_or_si128((x), (y))
 #define _hlslpp_xor_si128(x, y)					_mm_xor_si128((x), (y))
 
@@ -1338,12 +1338,12 @@ hlslpp_inline n128u _hlslpp_cmple_epu32(n128u x, n128u y)
 
 #define _hlslpp_max_epu32(x, y)					_mm_max_epu32((x), (y))
 #define _hlslpp_min_epu32(x, y)					_mm_min_epu32((x), (y))
-#define _hlslpp_sat_epu32(x)					_mm_min_epu32((x), u4_1)
+#define _hlslpp_sat_epu32(x)					_mm_min_epu32((x), _mm_set1_epi32(1))
 
 #else
 
 // Unsigned saturation returns 1 for any nonzero input
-#define _hlslpp_sat_epu32(x)					_mm_andnot_si128(_mm_cmpeq_epi32((x), _hlslpp_setzero_epu32()), u4_1)
+#define _hlslpp_sat_epu32(x)					_mm_andnot_si128(_mm_cmpeq_epi32((x), _hlslpp_setzero_epu32()), _mm_set1_epi32(1))
 
 hlslpp_inline n128i _hlslpp_max_epu32(n128u x, n128u y)
 {
@@ -1440,9 +1440,9 @@ hlslpp_inline void _hlslpp_load4_epu32(n128u& x, const uint32_t* p) { _hlslpp_lo
 #define _hlslpp_mul_pd(x, y)					_mm_mul_pd((x), (y))
 #define _hlslpp_div_pd(x, y)					_mm_div_pd((x), (y))
 
-#define _hlslpp_rcp_pd(x)						_mm_div_pd(d2_1, (x))
+#define _hlslpp_rcp_pd(x)						_mm_div_pd(_mm_set1_pd(1.0), (x))
 
-#define _hlslpp_neg_pd(x)						_mm_xor_pd((x), d2negativeMask)
+#define _hlslpp_neg_pd(x)						_mm_xor_pd((x), _mm_castsi128_pd(_mm_set1_epi64x((int64_t)0x8000000000000000)))
 
 #if defined(__FMA__)
 
@@ -1459,10 +1459,10 @@ hlslpp_inline void _hlslpp_load4_epu32(n128u& x, const uint32_t* p) { _hlslpp_lo
 #endif
 
 // Reference http://www.liranuna.com/sse-intrinsics-optimizations-in-popular-compilers/
-#define _hlslpp_abs_pd(x)						_mm_and_pd(d2absMask, (x))
+#define _hlslpp_abs_pd(x)						_mm_and_pd(_mm_castsi128_pd(_mm_set1_epi64x(0x7fffffffffffffff)), (x))
 
 #define _hlslpp_sqrt_pd(x)						_mm_sqrt_pd((x))
-#define _hlslpp_rsqrt_pd(x)						_mm_div_pd(d2_1, _mm_sqrt_pd((x)))
+#define _hlslpp_rsqrt_pd(x)						_mm_div_pd(_mm_set1_pd(1.0), _mm_sqrt_pd((x)))
 
 #define _hlslpp_cmpeq_pd(x, y)					_mm_cmpeq_pd((x), (y))
 #define _hlslpp_cmpneq_pd(x, y)					_mm_cmpneq_pd((x), (y))
@@ -1578,11 +1578,11 @@ hlslpp_inline n128d _hlslpp_round_pd(n128d x)
 #define _hlslpp_frac_pd(x)						_mm_sub_pd((x), _hlslpp_floor_pd(x))
 
 #define _hlslpp_clamp_pd(x, minx, maxx)			_mm_max_pd(_mm_min_pd((x), (maxx)), (minx))
-#define _hlslpp_sat_pd(x)						_mm_max_pd(_mm_min_pd((x), d2_1), _mm_setzero_pd())
+#define _hlslpp_sat_pd(x)						_mm_max_pd(_mm_min_pd((x), _mm_set1_pd(1.0)), _mm_setzero_pd())
 
 #define _hlslpp_and_pd(x, y)					_mm_and_pd((x), (y))
 #define _hlslpp_andnot_pd(x, y)					_mm_andnot_pd((x), (y))
-#define _hlslpp_not_pd(x)						_mm_andnot_pd((x), d2_fff)
+#define _hlslpp_not_pd(x)						_mm_andnot_pd((x), _mm_castsi128_pd(_mm_set1_epi64x(-1)))
 #define _hlslpp_or_pd(x, y)						_mm_or_pd((x), (y))
 #define _hlslpp_xor_pd(x, y)					_mm_xor_pd((x), (y))
 
@@ -1694,9 +1694,9 @@ hlslpp_inline void _hlslpp_load4_pd(n128d& dst0, n128d& dst1, const double* src)
 #define _hlslpp256_mul_pd(x, y)					_mm256_mul_pd((x), (y))
 #define _hlslpp256_div_pd(x, y)					_mm256_div_pd((x), (y))
 
-#define _hlslpp256_rcp_pd(x)					_mm256_div_pd(d4_1, (x))
+#define _hlslpp256_rcp_pd(x)					_mm256_div_pd(_mm256_set1_pd(1.0), (x))
 
-#define _hlslpp256_neg_pd(x)					_mm256_xor_pd((x), d4negativeMask)
+#define _hlslpp256_neg_pd(x)					_mm256_xor_pd((x), _mm256_castsi256_pd(_mm256_set1_epi64x((int64_t)0x8000000000000000)))
 
 #if defined(__FMA__)
 
@@ -1713,10 +1713,10 @@ hlslpp_inline void _hlslpp_load4_pd(n128d& dst0, n128d& dst1, const double* src)
 #endif
 
 // Reference http://www.liranuna.com/sse-intrinsics-optimizations-in-popular-compilers/
-#define _hlslpp256_abs_pd(x)					_mm256_and_pd(d4absMask, (x))
+#define _hlslpp256_abs_pd(x)					_mm256_and_pd(_mm256_castsi256_pd(_mm256_set1_epi64x(0x7fffffffffffffff)), (x))
 
 #define _hlslpp256_sqrt_pd(x)					_mm256_sqrt_pd((x))
-#define _hlslpp256_rsqrt_pd(x)					_mm256_div_pd(d4_1, _mm256_sqrt_pd((x)))
+#define _hlslpp256_rsqrt_pd(x)					_mm256_div_pd(_mm256_set1_pd(1.0), _mm256_sqrt_pd((x)))
 
 #define _hlslpp256_cmpeq_pd(x, y)				_mm256_cmp_pd((x), (y), _CMP_EQ_UQ)
 #define _hlslpp256_cmpneq_pd(x, y)				_mm256_cmp_pd((x), (y), _CMP_NEQ_UQ)
@@ -1748,11 +1748,11 @@ hlslpp_inline void _hlslpp_load4_pd(n128d& dst0, n128d& dst1, const double* src)
 #define _hlslpp256_frac_pd(x)					_mm256_sub_pd((x), _hlslpp256_floor_pd(x))
 
 #define _hlslpp256_clamp_pd(x, minx, maxx)		_mm256_max_pd(_mm256_min_pd((x), (maxx)), (minx))
-#define _hlslpp256_sat_pd(x)					_mm256_max_pd(_mm256_min_pd((x), d4_1), _mm256_setzero_pd())
+#define _hlslpp256_sat_pd(x)					_mm256_max_pd(_mm256_min_pd((x), _mm256_set1_pd(1.0)), _mm256_setzero_pd())
 
 #define _hlslpp256_and_pd(x, y)					_mm256_and_pd((x), (y))
 #define _hlslpp256_andnot_pd(x, y)				_mm256_andnot_pd((x), (y))
-#define _hlslpp256_not_pd(x)					_mm256_andnot_pd((x), d4_fff)
+#define _hlslpp256_not_pd(x)					_mm256_andnot_pd((x), _mm256_castsi256_pd(_mm256_set1_epi64x(-1)))
 #define _hlslpp256_or_pd(x, y)					_mm256_or_pd((x), (y))
 #define _hlslpp256_xor_pd(x, y)					_mm256_xor_pd((x), (y))
 

@@ -123,11 +123,13 @@
 
 	#define HLSLPP_AGGREGATE_INITIALIZATION
 
+	#define hlslpp_constexpr_or_const constexpr
 	#define hlslpp_constructor_delete = delete
 	#define hlslpp_constructor_default = default
 	
 #else
 
+	#define hlslpp_constexpr_or_const const
 	#define hlslpp_constructor_delete
 	#define hlslpp_constructor_default {}
 

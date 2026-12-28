@@ -4,116 +4,6 @@
 
 hlslpp_module_export namespace hlslpp
 {
-	//----------------
-	// Float Constants
-	//----------------
-
-	const n128 f4_1           = _hlslpp_set1_ps(1.0f);
-	const n128 f4_minus1      = _hlslpp_set1_ps(-1.0f);
-	const n128 f4_05          = _hlslpp_set1_ps(0.5f);
-	const n128 f4_minus05     = _hlslpp_set1_ps(-0.5f);
-	const n128 f4_2           = _hlslpp_set1_ps(2.0f);
-	const n128 f4_minus2      = _hlslpp_set1_ps(-2.0f);
-	const n128 f4_3           = _hlslpp_set1_ps(3.0f);
-	const n128 f4_10          = _hlslpp_set1_ps(10.0f);
-	const n128 f4_e           = _hlslpp_set1_ps(2.718281828f);
-	const n128 f4_log2e       = _hlslpp_set1_ps(1.44269504088896340736f); // log2(e)
-	const n128 f4_invlog2e    = _hlslpp_set1_ps(0.69314718055994530942f); // 1 / log2(e) = ln(2)
-	const n128 f4_invlog210   = _hlslpp_set1_ps(0.30102999566398119521f); // 1 / log2(10) = log10(2)
-
-	const n128 f4_pi          = _hlslpp_set1_ps(3.14159265f);  // pi
-	const n128 f4_minusPi     = _hlslpp_set1_ps(-3.14159265f); // -pi
-	const n128 f4_invPi       = _hlslpp_set1_ps(0.31830988f);  // 1 / pi
-
-	const n128 f4_2pi         = _hlslpp_set1_ps(6.28318530f);  //  2 * pi
-	const n128 f4_minus2pi    = _hlslpp_set1_ps(-6.28318530f); // -2 * pi
-	const n128 f4_inv2pi      = _hlslpp_set1_ps(0.15915494f);  // 1 / (2 * pi)
-
-	const n128 f4_pi2         = _hlslpp_set1_ps(1.57079632f);  //  pi / 2
-	const n128 f4_minusPi2    = _hlslpp_set1_ps(-1.57079632f); // -pi / 2
-	const n128 f4_invPi2      = _hlslpp_set1_ps(0.63661977f);  // 2 / pi
-
-	const n128 f4_3pi2        = _hlslpp_set1_ps(4.71238898f);  //  3 * pi / 2
-	const n128 f4_minus3pi2   = _hlslpp_set1_ps(-4.71238898f); // -3 * pi / 2
-
-	const n128 f4_pi4         = _hlslpp_set1_ps(0.78539816f);  // pi / 4
-	const n128 f4_minusPi4    = _hlslpp_set1_ps(-0.78539816f); // -pi / 4
-
-	const n128 f4_NaN         = _hlslpp_castsi128_ps(_hlslpp_set1_epi32(0x7fffffff)); // Quiet NaN
-	const n128 f4_inf         = _hlslpp_castsi128_ps(_hlslpp_set1_epi32(0x7f800000)); // Infinity
-	const n128 f4_minusinf    = _hlslpp_castsi128_ps(_hlslpp_set1_epi32(0xff800000)); // -Infinity
-	const n128 f4_fff         = _hlslpp_castsi128_ps(_hlslpp_set1_epi32(0xffffffff)); // 0xffffffff
-
-	const n128 f4_rad2deg     = _hlslpp_set1_ps(180.0f / 3.14159265f);
-	const n128 f4_deg2rad     = _hlslpp_set1_ps(3.14159265f / 180.f);
-
-	const n128 f4negativeMask = _hlslpp_castsi128_ps(_hlslpp_set1_epi32(0x80000000));
-	const n128 f4absMask      = _hlslpp_castsi128_ps(_hlslpp_set1_epi32(0x7fffffff));
-
-	//------------------
-	// Integer Constants
-	//------------------
-
-	const n128i i4_1           = _hlslpp_set1_epi32(1);
-
-	const n128i i4negativeMask = _hlslpp_set1_epi32(0x80000000);
-	const n128i i4fffMask      = _hlslpp_set1_epi32(0xffffffff);
-
-	const n128u u4_1           = _hlslpp_set1_epu32(1);
-
-#if defined(HLSLPP_SIMD_REGISTER_256)
-
-	const n256 f8_0           = _hlslpp256_set1_ps(0.0f);
-	const n256 f8_1           = _hlslpp256_set1_ps(1.0f);
-	const n256 f8minusOne     = _hlslpp256_set1_ps(-1.0f);
-	const n256 f8_05          = _hlslpp256_set1_ps(0.5f);
-	const n256 f8_minus05     = _hlslpp256_set1_ps(-0.5f);
-	const n256 f8_2           = _hlslpp256_set1_ps(2.0f);
-	const n256 f8_minus2      = _hlslpp256_set1_ps(-2.0f);
-	const n256 f8_3           = _hlslpp256_set1_ps(3.0f);
-	const n256 f8_10          = _hlslpp256_set1_ps(10.0f);
-	const n256 f8_e           = _hlslpp256_set1_ps(2.718281828f);
-	const n256 f8_log2e       = _hlslpp256_set1_ps(1.44269504088896340736f); // log2(e)
-	const n256 f8_invlog2e    = _hlslpp256_set1_ps(0.69314718055994530942f); // 1 / log2(e) = ln(2)
-	const n256 f8_invlog210   = _hlslpp256_set1_ps(0.30102999566398119521f); // 1 / log2(10) = log10(2)
-
-	const n256 f8_pi          = _hlslpp256_set1_ps(3.14159265f);  // pi
-	const n256 f8_minusPi     = _hlslpp256_set1_ps(-3.14159265f); // -pi
-	const n256 f8_invPi       = _hlslpp256_set1_ps(0.31830988f);  // 1 / pi
-
-	const n256 f8_2pi         = _hlslpp256_set1_ps(6.28318530f);  //  2 * pi
-	const n256 f8_minus2pi    = _hlslpp256_set1_ps(-6.28318530f); // -2 * pi
-	const n256 f8_inv2pi      = _hlslpp256_set1_ps(0.15915494f);  // 1 / (2 * pi)
-
-	const n256 f8_pi2         = _hlslpp256_set1_ps(1.57079632f);  //  pi / 2
-	const n256 f8_minusPi2    = _hlslpp256_set1_ps(-1.57079632f); // -pi / 2
-	const n256 f8_invPi2      = _hlslpp256_set1_ps(0.63661977f);  // 2 / pi
-
-	const n256 f8_3pi2        = _hlslpp256_set1_ps(4.71238898f);  //  3 * pi / 2
-	const n256 f8_minus3pi2   = _hlslpp256_set1_ps(-4.71238898f); // -3 * pi / 2
-
-	const n256 f8_pi4         = _hlslpp256_set1_ps(0.78539816f);  // pi / 4
-	const n256 f8_minusPi4    = _hlslpp256_set1_ps(-0.78539816f); // -pi / 4
-
-	const n256 f8_NaN         = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7fffffff)); // Quiet NaN
-	const n256 f8_inf         = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7f800000)); // Infinity
-	const n256 f8_minusinf    = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0xff800000)); // -Infinity
-	const n256 f8_fff         = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0xffffffff)); // 0xffffffff
-
-	const n256 f8_rad2deg     = _hlslpp256_set1_ps(180.0f / 3.14159265f);
-	const n256 f8_deg2rad     = _hlslpp256_set1_ps(3.14159265f / 180.f);
-
-	const n256 f8negativeMask = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x80000000));
-	const n256 f8absMask      = _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x7fffffff));
-
-#endif
-
-#if defined(HLSLPP_SIMD_REGISTER_512)
-
-	const n512 f512_1 = _hlslpp512_set1_ps(1.0f);
-
-#endif
-
 	const int IdentityMask  = ((3 << 6) | (2 << 4) | (1 << 2) | 0);
 	const int IdentityMask2 = (1 << 1) | 0;
 
@@ -273,57 +163,57 @@ hlslpp_module_export namespace hlslpp
 
 #if !defined(_hlslpp_sign_ps)
 	// http://www.liranuna.com/sse-intrinsics-optimizations-in-popular-compilers/
-	#define _hlslpp_sign_ps(x)				_hlslpp_and_ps(_hlslpp_or_ps(_hlslpp_and_ps((x), f4_minus1), f4_1), _hlslpp_cmpneq_ps((x), _hlslpp_setzero_ps()))
+	#define _hlslpp_sign_ps(x)				_hlslpp_and_ps(_hlslpp_or_ps(_hlslpp_and_ps((x), _hlslpp_set1_ps(-1.0f)), _hlslpp_set1_ps(1.0f)), _hlslpp_cmpneq_ps((x), _hlslpp_setzero_ps()))
 #endif
 
 #if !defined(_hlslpp_copysign_ps)
 	// https://stackoverflow.com/questions/57870896/writing-a-portable-sse-avx-version-of-stdcopysign
-	#define _hlslpp_copysign_ps(from, to)		_hlslpp_or_ps(_hlslpp_and_ps((from), f4negativeMask), _hlslpp_andnot_ps(f4negativeMask, (to)))
+	#define _hlslpp_copysign_ps(from, to)		_hlslpp_or_ps(_hlslpp_and_ps((from), _hlslpp_castsi128_ps(_hlslpp_set1_epi32(0x80000000))), _hlslpp_andnot_ps(_hlslpp_castsi128_ps(_hlslpp_set1_epi32(0x80000000)), (to)))
 #endif
 
-	#define _hlslpp_cmpneq1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpneq_ps((val1), (val2)), f4_1)
-	#define _hlslpp_cmpeq1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpeq_ps((val1), (val2)), f4_1)
+	#define _hlslpp_cmpneq1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpneq_ps((val1), (val2)), _hlslpp_set1_ps(1.0f))
+	#define _hlslpp_cmpeq1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpeq_ps((val1), (val2)), _hlslpp_set1_ps(1.0f))
 	
-	#define _hlslpp_cmpgt1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpgt_ps((val1), (val2)), f4_1)
-	#define _hlslpp_cmpge1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpge_ps((val1), (val2)), f4_1)
+	#define _hlslpp_cmpgt1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpgt_ps((val1), (val2)), _hlslpp_set1_ps(1.0f))
+	#define _hlslpp_cmpge1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmpge_ps((val1), (val2)), _hlslpp_set1_ps(1.0f))
 	
-	#define _hlslpp_cmplt1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmplt_ps((val1), (val2)), f4_1)
-	#define _hlslpp_cmple1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmple_ps((val1), (val2)), f4_1)
+	#define _hlslpp_cmplt1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmplt_ps((val1), (val2)), _hlslpp_set1_ps(1.0f))
+	#define _hlslpp_cmple1_ps(val1, val2)		_hlslpp_and_ps(_hlslpp_cmple_ps((val1), (val2)), _hlslpp_set1_ps(1.0f))
 
-	#define _hlslpp_cmpneq1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpneq_epi32((val1), (val2)), i4_1)
-	#define _hlslpp_cmpeq1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpeq_epi32((val1), (val2)), i4_1)
+	#define _hlslpp_cmpneq1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpneq_epi32((val1), (val2)), _hlslpp_set1_epi32(1))
+	#define _hlslpp_cmpeq1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpeq_epi32((val1), (val2)), _hlslpp_set1_epi32(1))
 	
-	#define _hlslpp_cmpgt1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpgt_epi32((val1), (val2)), i4_1)
-	#define _hlslpp_cmpge1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpge_epi32((val1), (val2)), i4_1)
+	#define _hlslpp_cmpgt1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpgt_epi32((val1), (val2)), _hlslpp_set1_epi32(1))
+	#define _hlslpp_cmpge1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpge_epi32((val1), (val2)), _hlslpp_set1_epi32(1))
 	
-	#define _hlslpp_cmplt1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmplt_epi32((val1), (val2)), i4_1)
-	#define _hlslpp_cmple1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmple_epi32((val1), (val2)), i4_1)
+	#define _hlslpp_cmplt1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmplt_epi32((val1), (val2)), _hlslpp_set1_epi32(1))
+	#define _hlslpp_cmple1_epi32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmple_epi32((val1), (val2)), _hlslpp_set1_epi32(1))
 
-	#define _hlslpp_cmpneq1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpneq_epu32((val1), (val2)), u4_1)
-	#define _hlslpp_cmpeq1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpeq_epu32((val1), (val2)), u4_1)
+	#define _hlslpp_cmpneq1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpneq_epu32((val1), (val2)), _hlslpp_set1_epu32(1u))
+	#define _hlslpp_cmpeq1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpeq_epu32((val1), (val2)), _hlslpp_set1_epu32(1u))
 
-	#define _hlslpp_cmpgt1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpgt_epu32((val1), (val2)), u4_1)
-	#define _hlslpp_cmpge1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpge_epu32((val1), (val2)), u4_1)
+	#define _hlslpp_cmpgt1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpgt_epu32((val1), (val2)), _hlslpp_set1_epu32(1u))
+	#define _hlslpp_cmpge1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmpge_epu32((val1), (val2)), _hlslpp_set1_epu32(1u))
 
-	#define _hlslpp_cmplt1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmplt_epu32((val1), (val2)), u4_1)
-	#define _hlslpp_cmple1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmple_epu32((val1), (val2)), u4_1)
+	#define _hlslpp_cmplt1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmplt_epu32((val1), (val2)), _hlslpp_set1_epu32(1u))
+	#define _hlslpp_cmple1_epu32(val1, val2)	_hlslpp_and_si128(_hlslpp_cmple_epu32((val1), (val2)), _hlslpp_set1_epu32(1u))
 
 #if !defined(_hlslpp256_sign_ps)
-	#define _hlslpp256_sign_ps(x)				_hlslpp256_and_ps(_hlslpp256_or_ps(_hlslpp256_and_ps((x), f8minusOne), f8_1), _hlslpp256_cmpneq_ps((x), f8_0))
+	#define _hlslpp256_sign_ps(x)				_hlslpp256_and_ps(_hlslpp256_or_ps(_hlslpp256_and_ps((x), _hlslpp256_set1_ps(-1.0f)), _hlslpp256_set1_ps(1.0f)), _hlslpp256_cmpneq_ps((x), _hlslpp256_setzero_ps()))
 #endif
 
 #if !defined(_hlslpp256_copysign_ps)
-	#define _hlslpp256_copysign_ps(from, to)	_hlslpp256_or_ps(_hlslpp256_and_ps((from), f8negativeMask), _hlslpp256_andnot_ps((to), f8negativeMask))
+	#define _hlslpp256_copysign_ps(from, to)	_hlslpp256_or_ps(_hlslpp256_and_ps((from), _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x80000000))), _hlslpp256_andnot_ps((to), _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x80000000))))
 #endif
 
-	#define _hlslpp256_cmpneq1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpneq_ps((val1), (val2)), f8_1)
-	#define _hlslpp256_cmpeq1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpeq_ps((val1), (val2)), f8_1)
+	#define _hlslpp256_cmpneq1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpneq_ps((val1), (val2)), _hlslpp256_set1_ps(1.0f))
+	#define _hlslpp256_cmpeq1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpeq_ps((val1), (val2)), _hlslpp256_set1_ps(1.0f))
 
-	#define _hlslpp256_cmpgt1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpgt_ps((val1), (val2)), f8_1)
-	#define _hlslpp256_cmpge1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpge_ps((val1), (val2)), f8_1)
+	#define _hlslpp256_cmpgt1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpgt_ps((val1), (val2)), _hlslpp256_set1_ps(1.0f))
+	#define _hlslpp256_cmpge1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpge_ps((val1), (val2)), _hlslpp256_set1_ps(1.0f))
 
-	#define _hlslpp256_cmplt1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmplt_ps((val1), (val2)), f8_1)
-	#define _hlslpp256_cmple1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmple_ps((val1), (val2)), f8_1)
+	#define _hlslpp256_cmplt1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmplt_ps((val1), (val2)), _hlslpp256_set1_ps(1.0f))
+	#define _hlslpp256_cmple1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmple_ps((val1), (val2)), _hlslpp256_set1_ps(1.0f))
 
 #if defined(HLSLPP_DOUBLE)
 
@@ -354,14 +244,14 @@ hlslpp_module_export namespace hlslpp
 
 #endif
 
-	#define _hlslpp512_cmpneq1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpneq_ps((val1), (val2)), f512_1)
-	#define _hlslpp512_cmpeq1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpeq_ps((val1), (val2)), f512_1)
+	#define _hlslpp512_cmpneq1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpneq_ps((val1), (val2)), _hlslpp512_set1_ps(1.0f))
+	#define _hlslpp512_cmpeq1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpeq_ps((val1), (val2)), _hlslpp512_set1_ps(1.0f))
 
-	#define _hlslpp512_cmpgt1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpgt_ps((val1), (val2)), f512_1)
-	#define _hlslpp512_cmpge1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpge_ps((val1), (val2)), f512_1)
+	#define _hlslpp512_cmpgt1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpgt_ps((val1), (val2)), _hlslpp512_set1_ps(1.0f))
+	#define _hlslpp512_cmpge1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmpge_ps((val1), (val2)), _hlslpp512_set1_ps(1.0f))
 
-	#define _hlslpp512_cmplt1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmplt_ps((val1), (val2)), f512_1)
-	#define _hlslpp512_cmple1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmple_ps((val1), (val2)), f512_1)
+	#define _hlslpp512_cmplt1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmplt_ps((val1), (val2)), _hlslpp512_set1_ps(1.0f))
+	#define _hlslpp512_cmple1_ps(val1, val2)	_hlslpp512_and_ps(_hlslpp512_cmple_ps((val1), (val2)), _hlslpp512_set1_ps(1.0f))
 
 	// Forward declarations
 
@@ -458,16 +348,16 @@ hlslpp_module_export namespace hlslpp
 
 	namespace constants_float
 	{
-		const float pi = 3.14159265358979323846f;
-		const float rad2deg = 180.0f / pi;
-		const float deg2rad = pi / 180.0f;
+		hlslpp_constexpr_or_const float pi = 3.14159265358979323846f;
+		hlslpp_constexpr_or_const float rad2deg = 180.0f / pi;
+		hlslpp_constexpr_or_const float deg2rad = pi / 180.0f;
 	};
 
 	namespace constants_double
 	{
-		const double pi = 3.14159265358979323846;
-		const double rad2deg = 180.0 / pi;
-		const double deg2rad = pi / 180.0;
+		hlslpp_constexpr_or_const double pi = 3.14159265358979323846;
+		hlslpp_constexpr_or_const double rad2deg = 180.0 / pi;
+		hlslpp_constexpr_or_const double deg2rad = pi / 180.0;
 	};
 
 	hlslpp_inline float degrees(float radians) { return radians * constants_float::rad2deg; }

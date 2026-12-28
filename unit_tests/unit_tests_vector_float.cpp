@@ -820,6 +820,11 @@ void RunUnitTestsVectorFloat()
 	float3 vmax_swiz_3 = max(vfoo3.gbr, vbar3.xyy);	  hlslpp_unit_unused(vmax_swiz_3);
 	float4 vmax_swiz_4 = max(vfoo4.brga, vbar4.yxzw); hlslpp_unit_unused(vmax_swiz_4);
 
+	hlslpp_check(eq(normalize(float1(2.5f)), 1.0f));
+	hlslpp_check(eq(normalize(float1(-2.5f)), -1.0f));
+	hlslpp_check(eq(normalize(float1(0.0f)), 1.0f));
+	hlslpp_check(eq(normalize(float1(-0.0f)), -1.0f));
+
 	float1 vnormalize_foo_1 = normalize(vfoo1); hlslpp_unit_unused(vnormalize_foo_1);
 	float2 vnormalize_foo_2 = normalize(vfoo2); hlslpp_unit_unused(vnormalize_foo_2);
 	float3 vnormalize_foo_3 = normalize(vfoo3); hlslpp_unit_unused(vnormalize_foo_3);
@@ -1035,6 +1040,21 @@ void RunUnitTestsVectorFloat()
 	
 	vtrunc_swiz_4++;
 
+	hlslpp_unit::EndTest();
+
+	hlslpp_unit::BeginTest("Float Reflection");
+	{
+		hlslpp_check(eq(reflect(float1(-2.0f), float1(1.0f)), 2.0f));
+		hlslpp_check(eq(reflect(float2(1, -2), float2(0, 1)), 1.0f, 2.0f));
+		hlslpp_check(eq(reflect(float3(1, 2, 3), float3(1, 0, 0)), -1.0f, 2.0f, 3.0f));
+		hlslpp_check(eq(reflect(float4(1, 2, 3, 4), float4(0.5f, -0.5f, 0.5f, -0.5f)), 2.0f, 1.0f, 4.0f, 3.0f));
+
+#if defined(HLSLPP_FLOAT8)
+		const float8 incident(1, 2, 3, 4, 5, 6, 7, 8);
+		const float8 normal(0.5f, 0.0f, 0.0f, -0.5f, 0.0f, 0.5f, 0.0f, -0.5f);
+		hlslpp_check(eq(reflect(incident, normal), 3.5f, 2.0f, 3.0f, 1.5f, 5.0f, 8.5f, 7.0f, 5.5f));
+#endif
+	}
 	hlslpp_unit::EndTest();
 
 	hlslpp_unit::BeginTest("Float Storage and Loading");

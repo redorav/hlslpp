@@ -10,65 +10,14 @@
 
 hlslpp_module_export namespace hlslpp
 {
-	union BitMaskDouble
-	{
-		uint64_t i;
-		double d;
-		explicit BitMaskDouble(uint64_t i) : i(i) {}
-		explicit BitMaskDouble(double d) : d(d) {}
-	};
-
-	const BitMaskDouble dfffMask((uint64_t)0xffffffffffffffffu); // Negative NaN
-	const BitMaskDouble dNanMask((uint64_t)0x7fffffffffffffffu); // Positive NaN
-	const BitMaskDouble dInfMask((uint64_t)0x7f80000000000000u);
-	const BitMaskDouble dMinusinfMask((uint64_t)0xff80000000000000u);
-	const BitMaskDouble dAbsMask((uint64_t)0x7fffffffffffffffu);
-	const BitMaskDouble dNegMask((uint64_t)0x8000000000000000u);
-
-	//----------
-	// Constants
-	//----------
-
-	const n128d d2_1            = _hlslpp_set1_pd(1.0);
-	const n128d d2minusOne      = _hlslpp_set1_pd(-1.0);
-
-	const n128d d2_NaN          = _hlslpp_set1_pd(dNanMask.d);      // Quiet NaN
-	const n128d d2_inf          = _hlslpp_set1_pd(dInfMask.d);      // Infinity
-	const n128d d2_minusinf     = _hlslpp_set1_pd(dMinusinfMask.d); // -Infinity
-	const n128d d2_fff          = _hlslpp_set1_pd(dfffMask.d);      // 0xffffffff
-
-	const n128d d2negativeMask  = _hlslpp_set1_pd(dNegMask.d);
-	const n128d d2absMask       = _hlslpp_set1_pd(dAbsMask.d);
-
-	const n128d d2_rad2deg      = _hlslpp_set1_pd(180.0 / 3.141592653589793238462643383279502884);
-	const n128d d2_deg2rad      = _hlslpp_set1_pd(3.141592653589793238462643383279502884 / 180.0);
-
-#if defined(HLSLPP_SIMD_REGISTER_256)
-
-	const n256d d4_1            = _hlslpp256_set1_pd(1.0);
-	const n256d d4minusOne      = _hlslpp256_set1_pd(-1.0);
-
-	const n256d d4_NaN          = _hlslpp256_set1_pd(dNanMask.d);      // Quiet NaN
-	const n256d d4_inf          = _hlslpp256_set1_pd(dInfMask.d);      // Infinity
-	const n256d d4_minusinf     = _hlslpp256_set1_pd(dMinusinfMask.d); // -Infinity
-	const n256d d4_fff          = _hlslpp256_set1_pd(dfffMask.d);      // 0xffffffff
-
-	const n256d d4negativeMask  = _hlslpp256_set1_pd(dNegMask.d);
-	const n256d d4absMask       = _hlslpp256_set1_pd(dAbsMask.d);
-
-	const n256d d4_rad2deg      = _hlslpp256_set1_pd(180.0 / 3.141592653589793238462643383279502884);
-	const n256d d4_deg2rad      = _hlslpp256_set1_pd(3.141592653589793238462643383279502884 / 180.0);
-
-#endif
-
-	#define _hlslpp_cmpneq1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpneq_pd((val1), (val2)), d2_1)
-	#define _hlslpp_cmpeq1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpeq_pd((val1), (val2)), d2_1)
+	#define _hlslpp_cmpneq1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpneq_pd((val1), (val2)), _hlslpp_set1_pd(1.0))
+	#define _hlslpp_cmpeq1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpeq_pd((val1), (val2)), _hlslpp_set1_pd(1.0))
 	
-	#define _hlslpp_cmpgt1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpgt_pd((val1), (val2)), d2_1)
-	#define _hlslpp_cmpge1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpge_pd((val1), (val2)), d2_1)
+	#define _hlslpp_cmpgt1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpgt_pd((val1), (val2)), _hlslpp_set1_pd(1.0))
+	#define _hlslpp_cmpge1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmpge_pd((val1), (val2)), _hlslpp_set1_pd(1.0))
 	
-	#define _hlslpp_cmplt1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmplt_pd((val1), (val2)), d2_1)
-	#define _hlslpp_cmple1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmple_pd((val1), (val2)), d2_1)
+	#define _hlslpp_cmplt1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmplt_pd((val1), (val2)), _hlslpp_set1_pd(1.0))
+	#define _hlslpp_cmple1_pd(val1, val2)		_hlslpp_and_pd(_hlslpp_cmple_pd((val1), (val2)), _hlslpp_set1_pd(1.0))
 
 #if defined(HLSLPP_SIMD_REGISTER_256)
 
@@ -79,14 +28,14 @@ hlslpp_module_export namespace hlslpp
 
 	#define _hlslpp256_perm_yzxx_pd(x)			_hlslpp256_perm_pd((x), MaskY, MaskZ, MaskX, MaskX)
 
-	#define _hlslpp256_cmpneq1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpneq_pd((val1), (val2)), d4_1)
-	#define _hlslpp256_cmpeq1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpeq_pd((val1), (val2)), d4_1)
+	#define _hlslpp256_cmpneq1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpneq_pd((val1), (val2)), _hlslpp256_set1_pd(1.0))
+	#define _hlslpp256_cmpeq1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpeq_pd((val1), (val2)), _hlslpp256_set1_pd(1.0))
 	
-	#define _hlslpp256_cmpgt1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpgt_pd((val1), (val2)), d4_1)
-	#define _hlslpp256_cmpge1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpge_pd((val1), (val2)), d4_1)
+	#define _hlslpp256_cmpgt1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpgt_pd((val1), (val2)), _hlslpp256_set1_pd(1.0))
+	#define _hlslpp256_cmpge1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmpge_pd((val1), (val2)), _hlslpp256_set1_pd(1.0))
 	
-	#define _hlslpp256_cmplt1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmplt_pd((val1), (val2)), d4_1)
-	#define _hlslpp256_cmple1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmple_pd((val1), (val2)), d4_1)
+	#define _hlslpp256_cmplt1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmplt_pd((val1), (val2)), _hlslpp256_set1_pd(1.0))
+	#define _hlslpp256_cmple1_pd(val1, val2)	_hlslpp256_and_pd(_hlslpp256_cmple_pd((val1), (val2)), _hlslpp256_set1_pd(1.0))
 
 #endif
 
@@ -877,23 +826,27 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 #endif
 	}
 
-	hlslpp_inline_nodiscard double1 degrees(const double1& f) { return double1(_hlslpp_mul_pd(f.vec, d2_rad2deg)); }
-	hlslpp_inline_nodiscard double2 degrees(const double2& f) { return double2(_hlslpp_mul_pd(f.vec, d2_rad2deg)); }
+	hlslpp_inline_nodiscard double1 degrees(const double1& f) { return double1(_hlslpp_mul_pd(f.vec, _hlslpp_set1_pd(constants_double::rad2deg))); }
+	hlslpp_inline_nodiscard double2 degrees(const double2& f) { return double2(_hlslpp_mul_pd(f.vec, _hlslpp_set1_pd(constants_double::rad2deg))); }
 	hlslpp_inline_nodiscard double3 degrees(const double3& f)
 	{
 #if defined(HLSLPP_SIMD_REGISTER_256)
-		return double3(_hlslpp256_mul_pd(f.vec, d4_rad2deg));
+		return double3(_hlslpp256_mul_pd(f.vec, _hlslpp256_set1_pd(constants_double::rad2deg)));
 #else
-		return double3(_hlslpp_mul_pd(f.vec0, d2_rad2deg), _hlslpp_mul_pd(f.vec1, d2_rad2deg));
+		return double3(
+			_hlslpp_mul_pd(f.vec0, _hlslpp_set1_pd(constants_double::rad2deg)),
+			_hlslpp_mul_pd(f.vec1, _hlslpp_set1_pd(constants_double::rad2deg)));
 #endif
 	}
 
 	hlslpp_inline_nodiscard double4 degrees(const double4& f)
 	{
 #if defined(HLSLPP_SIMD_REGISTER_256)
-		return double4(_hlslpp256_mul_pd(f.vec, d4_rad2deg));
+		return double4(_hlslpp256_mul_pd(f.vec, _hlslpp256_set1_pd(constants_double::rad2deg)));
 #else
-		return double4(_hlslpp_mul_pd(f.vec0, d2_rad2deg), _hlslpp_mul_pd(f.vec1, d2_rad2deg));
+		return double4(
+			_hlslpp_mul_pd(f.vec0, _hlslpp_set1_pd(constants_double::rad2deg)),
+			_hlslpp_mul_pd(f.vec1, _hlslpp_set1_pd(constants_double::rad2deg)));
 #endif
 	}
 
@@ -1160,7 +1113,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 #endif
 	}
 
-	hlslpp_inline_nodiscard double1 normalize(const double1& f) { return double1(_hlslpp_or_pd(d2_1, _hlslpp_and_pd(f.vec, d2negativeMask))); }
+	hlslpp_inline_nodiscard double1 normalize(const double1& f) { return double1(_hlslpp_or_pd(_hlslpp_set1_pd(1.0), _hlslpp_and_pd(f.vec, _hlslpp_set1_pd(-0.0)))); }
 	hlslpp_inline_nodiscard double2 normalize(const double2& f) { return double2(_hlslpp_div_pd(f.vec, _hlslpp_perm_xx_pd(_hlslpp_sqrt_pd(_hlslpp_dot2_pd(f.vec, f.vec))))); }
 	hlslpp_inline_nodiscard double3 normalize(const double3& f)
 	{
@@ -1217,23 +1170,27 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 #endif
 	}
 
-	hlslpp_inline_nodiscard double1 radians(const double1& f) { return double1(_hlslpp_mul_pd(f.vec, d2_deg2rad)); }
-	hlslpp_inline_nodiscard double2 radians(const double2& f) { return double2(_hlslpp_mul_pd(f.vec, d2_deg2rad)); }
+	hlslpp_inline_nodiscard double1 radians(const double1& f) { return double1(_hlslpp_mul_pd(f.vec, _hlslpp_set1_pd(constants_double::deg2rad))); }
+	hlslpp_inline_nodiscard double2 radians(const double2& f) { return double2(_hlslpp_mul_pd(f.vec, _hlslpp_set1_pd(constants_double::deg2rad))); }
 	hlslpp_inline_nodiscard double3 radians(const double3& f)
 	{
 #if defined(HLSLPP_SIMD_REGISTER_256)
-		return double3(_hlslpp256_mul_pd(f.vec, d4_deg2rad));
+		return double3(_hlslpp256_mul_pd(f.vec, _hlslpp256_set1_pd(constants_double::deg2rad)));
 #else
-		return double3(_hlslpp_mul_pd(f.vec0, d2_deg2rad), _hlslpp_mul_pd(f.vec1, d2_deg2rad));
+		return double3(
+			_hlslpp_mul_pd(f.vec0, _hlslpp_set1_pd(constants_double::deg2rad)),
+			_hlslpp_mul_pd(f.vec1, _hlslpp_set1_pd(constants_double::deg2rad)));
 #endif
 	}
 
 	hlslpp_inline_nodiscard double4 radians(const double4& f)
 	{
 #if defined(HLSLPP_SIMD_REGISTER_256)
-		return double4(_hlslpp256_mul_pd(f.vec, d4_deg2rad));
+		return double4(_hlslpp256_mul_pd(f.vec, _hlslpp256_set1_pd(constants_double::deg2rad)));
 #else
-		return double4(_hlslpp_mul_pd(f.vec0, d2_deg2rad), _hlslpp_mul_pd(f.vec1, d2_deg2rad));
+		return double4(
+			_hlslpp_mul_pd(f.vec0, _hlslpp_set1_pd(constants_double::deg2rad)),
+			_hlslpp_mul_pd(f.vec1, _hlslpp_set1_pd(constants_double::deg2rad)));
 #endif
 	}
 

@@ -165,7 +165,7 @@ hlslpp_module_export namespace hlslpp
 		n128 sub = _hlslpp_msub_ps(vec1, hig, prod);
 
 		n128 det = _hlslpp_perm_xxxx_ps(_hlslpp_dot3_ps(vec0, _hlslpp_perm_yzxw_ps(sub)));
-		n128 invDet = _hlslpp_div_ps(f4_1, det);
+		n128 invDet = _hlslpp_div_ps(_hlslpp_set1_ps(1.0f), det);
 
 		o_vec0 = _hlslpp_mul_ps(transp_row_0, invDet);
 		o_vec1 = _hlslpp_mul_ps(transp_row_1, invDet);
@@ -211,7 +211,7 @@ hlslpp_module_export namespace hlslpp
 		n128 denom = _hlslpp_mul_ps(aeim, minors0);
 		denom = _hlslpp_add_ps(denom, _hlslpp_shuf_yxwz_ps(denom, denom));	// x+y		x+y			z+w			z+w
 		denom = _hlslpp_sub_ps(denom, _hlslpp_shuf_zzxx_ps(denom, denom));	// x+y-z-w  x+y-z-w		z+w-x-y		z+w-x-y
-		n128 rcp_denom_ppnn = _hlslpp_div_ps(f4_1, denom);
+		n128 rcp_denom_ppnn = _hlslpp_div_ps(_hlslpp_set1_ps(1.0f), denom);
 
 		o_vec0 = _hlslpp_mul_ps(minors0, rcp_denom_ppnn);
 		o_vec1 = _hlslpp_mul_ps(minors1, rcp_denom_ppnn);

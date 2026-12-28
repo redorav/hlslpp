@@ -492,6 +492,13 @@ void RunUnitTestsVectorInt()
 	}
 	hlslpp_unit::EndTest();
 
+	hlslpp_unit::BeginTest("Integer Bitwise NOT");
+	{
+		hlslpp_check(eq(~int4(0, 1, -1, -2), -1, -2, 0, 1));
+		hlslpp_check(eq(~uint4(0u, 0x80000000u, 0x55555555u, 0xffffffffu), 0xffffffffu, 0x7fffffffu, 0xaaaaaaaau, 0u));
+	}
+	hlslpp_unit::EndTest();
+
 	hlslpp_unit::BeginTest("Integer Bit-Shifting");
 	{
 		int1 ivshift_value_1 = int1(1);

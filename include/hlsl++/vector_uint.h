@@ -8,25 +8,12 @@
 
 hlslpp_module_export namespace hlslpp
 {
-	const n128u u4_0x55555555 = _hlslpp_set1_epu32(0x55555555);
-	const n128u u4_0x33333333 = _hlslpp_set1_epu32(0x33333333);
-	const n128u u4_0x0f0f0f0f = _hlslpp_set1_epu32(0x0f0f0f0f);
-	const n128u u4_0x01010101 = _hlslpp_set1_epu32(0x01010101);
-	const n128u u4_0x0000003f = _hlslpp_set1_epu32(0x0000003f);
-	const n128u u4_0xaaaaaaaa = _hlslpp_set1_epu32(0xaaaaaaaa);
-	const n128u u4_0xcccccccc = _hlslpp_set1_epu32(0xcccccccc);
-	const n128u u4_0xf0f0f0f0 = _hlslpp_set1_epu32(0xf0f0f0f0);
-	const n128u u4_0x00ff00ff = _hlslpp_set1_epu32(0x00ff00ff);
-	const n128u u4_0xff00ff00 = _hlslpp_set1_epu32(0xff00ff00);
-	const n128u u4_0x0000ffff = _hlslpp_set1_epu32(0x0000ffff);
-	const n128u u4_0xffff0000 = _hlslpp_set1_epu32(0xffff0000);
-
 	// https://stackoverflow.com/questions/109023/how-to-count-the-number-of-set-bits-in-a-32-bit-integer
 	hlslpp_inline n128u _hlslpp_countbits_epu32(n128u u)
 	{
-		u = _hlslpp_sub_epu32(u, _hlslpp_and_si128(_hlslpp_srli_epu32(u, 1), u4_0x55555555));
-		u = _hlslpp_add_epu32(_hlslpp_and_si128(u, u4_0x33333333), _hlslpp_and_si128(_hlslpp_srli_epu32(u, 2), u4_0x33333333));
-		u = _hlslpp_srli_epu32(_hlslpp_mul_epu32(_hlslpp_and_si128(_hlslpp_add_epu32(u, _hlslpp_srli_epu32(u, 4)), u4_0x0f0f0f0f), u4_0x01010101), 24);
+		u = _hlslpp_sub_epu32(u, _hlslpp_and_si128(_hlslpp_srli_epu32(u, 1), _hlslpp_set1_epu32(0x55555555)));
+		u = _hlslpp_add_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0x33333333)), _hlslpp_and_si128(_hlslpp_srli_epu32(u, 2), _hlslpp_set1_epu32(0x33333333)));
+		u = _hlslpp_srli_epu32(_hlslpp_mul_epu32(_hlslpp_and_si128(_hlslpp_add_epu32(u, _hlslpp_srli_epu32(u, 4)), _hlslpp_set1_epu32(0x0f0f0f0f)), _hlslpp_set1_epu32(0x01010101)), 24);
 		return u;
 	}
 
@@ -69,7 +56,7 @@ hlslpp_module_export namespace hlslpp
 		r = _hlslpp_or_si128(r, _hlslpp_srli_epu32(r, 16));
 
 		// Convert the bit count to a zero-based index. Zero wraps to 0xffffffff.
-		return _hlslpp_sub_epu32(_hlslpp_countbits_epu32(r), u4_1);
+		return _hlslpp_sub_epu32(_hlslpp_countbits_epu32(r), _hlslpp_set1_epu32(1u));
 	}
 
 	// From the docs: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/firstbitlow
@@ -77,7 +64,7 @@ hlslpp_module_export namespace hlslpp
 	{
 		// Isolate the lowest set bit. Subtracting one sets every bit below it.
 		const n128u lowestBit = _hlslpp_and_si128(u, _hlslpp_sub_epu32(_hlslpp_setzero_epu32(), u));
-		const n128u lowerBits = _hlslpp_sub_epu32(lowestBit, u4_1);
+		const n128u lowerBits = _hlslpp_sub_epu32(lowestBit, _hlslpp_set1_epu32(1u));
 
 		// Count the trailing zeros, returning 0xffffffff when no bit is set.
 		return _hlslpp_or_si128(_hlslpp_countbits_epu32(lowerBits), _hlslpp_cmpeq_epu32(u, _hlslpp_setzero_epu32()));
@@ -86,11 +73,21 @@ hlslpp_module_export namespace hlslpp
 	// https://stackoverflow.com/questions/21619397/reverse-all-bits-in-an-int-and-return-the-int
 	hlslpp_inline n128u _hlslpp_reversebits_epu32(n128u u)
 	{
-		u = _hlslpp_or_si128(_hlslpp_slli_epu32(_hlslpp_and_si128(u, u4_0x55555555), 1), _hlslpp_srli_epu32(_hlslpp_and_si128(u, u4_0xaaaaaaaa), 1));
-		u = _hlslpp_or_si128(_hlslpp_slli_epu32(_hlslpp_and_si128(u, u4_0x33333333), 2), _hlslpp_srli_epu32(_hlslpp_and_si128(u, u4_0xcccccccc), 2));
-		u = _hlslpp_or_si128(_hlslpp_slli_epu32(_hlslpp_and_si128(u, u4_0x0f0f0f0f), 4), _hlslpp_srli_epu32(_hlslpp_and_si128(u, u4_0xf0f0f0f0), 4));
-		u = _hlslpp_or_si128(_hlslpp_slli_epu32(_hlslpp_and_si128(u, u4_0x00ff00ff), 8), _hlslpp_srli_epu32(_hlslpp_and_si128(u, u4_0xff00ff00), 8));
-		u = _hlslpp_or_si128(_hlslpp_slli_epu32(_hlslpp_and_si128(u, u4_0x0000ffff), 16), _hlslpp_srli_epu32(_hlslpp_and_si128(u, u4_0xffff0000), 16));
+		u = _hlslpp_or_si128(
+			_hlslpp_slli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0x55555555)), 1),
+			_hlslpp_srli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0xaaaaaaaa)), 1));
+		u = _hlslpp_or_si128(
+			_hlslpp_slli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0x33333333)), 2),
+			_hlslpp_srli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0xcccccccc)), 2));
+		u = _hlslpp_or_si128(
+			_hlslpp_slli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0x0f0f0f0f)), 4),
+			_hlslpp_srli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0xf0f0f0f0)), 4));
+		u = _hlslpp_or_si128(
+			_hlslpp_slli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0x00ff00ff)), 8),
+			_hlslpp_srli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0xff00ff00)), 8));
+		u = _hlslpp_or_si128(
+			_hlslpp_slli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0x0000ffff)), 16),
+			_hlslpp_srli_epu32(_hlslpp_and_si128(u, _hlslpp_set1_epu32(0xffff0000)), 16));
 		return u;
 	}
 
@@ -142,20 +139,20 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_BEGIN
 	hlslpp_inline uint3& operator ++ (uint3& i) { i = i + uint3(1); return i; }
 	hlslpp_inline uint4& operator ++ (uint4& i) { i = i + uint4(1); return i; }
 
-	template<int X> hlslpp_inline uswizzle1<X>& operator ++ (uswizzle1<X>& i) { i = i + uint1(u4_1); return i; }
-	template<int X, int Y> hlslpp_inline uswizzle2<X, Y>& operator ++ (uswizzle2<X, Y>& i) { i = i + uint2(u4_1); return i; }
-	template<int X, int Y, int Z> hlslpp_inline uswizzle3<X, Y, Z>& operator ++ (uswizzle3<X, Y, Z>& i) { i = i + uint3(u4_1); return i; }
-	template<int X, int Y, int Z, int W> hlslpp_inline uswizzle4<X, Y, Z, W>& operator ++ (uswizzle4<X, Y, Z, W>& i) { i = i + uint4(u4_1); return i; }
+	template<int X> hlslpp_inline uswizzle1<X>& operator ++ (uswizzle1<X>& i) { i = i + uint1(_hlslpp_set1_epu32(1u)); return i; }
+	template<int X, int Y> hlslpp_inline uswizzle2<X, Y>& operator ++ (uswizzle2<X, Y>& i) { i = i + uint2(_hlslpp_set1_epu32(1u)); return i; }
+	template<int X, int Y, int Z> hlslpp_inline uswizzle3<X, Y, Z>& operator ++ (uswizzle3<X, Y, Z>& i) { i = i + uint3(_hlslpp_set1_epu32(1u)); return i; }
+	template<int X, int Y, int Z, int W> hlslpp_inline uswizzle4<X, Y, Z, W>& operator ++ (uswizzle4<X, Y, Z, W>& i) { i = i + uint4(_hlslpp_set1_epu32(1u)); return i; }
 
 	hlslpp_inline uint1& operator -- (uint1& i) { i = i - uint1(1); return i; }
 	hlslpp_inline uint2& operator -- (uint2& i) { i = i - uint2(1); return i; }
 	hlslpp_inline uint3& operator -- (uint3& i) { i = i - uint3(1); return i; }
 	hlslpp_inline uint4& operator -- (uint4& i) { i = i - uint4(1); return i; }
 
-	template<int X> hlslpp_inline uswizzle1<X>& operator -- (uswizzle1<X>& i) { i = i - uint1(u4_1); return i; }
-	template<int X, int Y> hlslpp_inline uswizzle2<X, Y>& operator -- (uswizzle2<X, Y>& i) { i = i - uint2(u4_1); return i; }
-	template<int X, int Y, int Z> hlslpp_inline uswizzle3<X, Y, Z>& operator -- (uswizzle3<X, Y, Z>& i) { i = i - uint3(u4_1); return i; }
-	template<int X, int Y, int Z, int W> hlslpp_inline uswizzle4<X, Y, Z, W>& operator -- (uswizzle4<X, Y, Z, W>& i) { i = i - uint4(u4_1); return i; }
+	template<int X> hlslpp_inline uswizzle1<X>& operator -- (uswizzle1<X>& i) { i = i - uint1(_hlslpp_set1_epu32(1u)); return i; }
+	template<int X, int Y> hlslpp_inline uswizzle2<X, Y>& operator -- (uswizzle2<X, Y>& i) { i = i - uint2(_hlslpp_set1_epu32(1u)); return i; }
+	template<int X, int Y, int Z> hlslpp_inline uswizzle3<X, Y, Z>& operator -- (uswizzle3<X, Y, Z>& i) { i = i - uint3(_hlslpp_set1_epu32(1u)); return i; }
+	template<int X, int Y, int Z, int W> hlslpp_inline uswizzle4<X, Y, Z, W>& operator -- (uswizzle4<X, Y, Z, W>& i) { i = i - uint4(_hlslpp_set1_epu32(1u)); return i; }
 
 	// Post-increment
 
@@ -165,13 +162,13 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_BEGIN
 	hlslpp_inline uint4 operator ++ (uint4& i, int) { uint4 tmp = i; i = i + uint4(1); return tmp; }
 
 	template<int X>
-	hlslpp_inline uswizzle1<X> operator ++ (uswizzle1<X>& i, int) { uswizzle1<X> tmp = i; i = i + uint1(u4_1); return tmp; }
+	hlslpp_inline uswizzle1<X> operator ++ (uswizzle1<X>& i, int) { uswizzle1<X> tmp = i; i = i + uint1(_hlslpp_set1_epu32(1u)); return tmp; }
 	template<int X, int Y>
-	hlslpp_inline uswizzle2<X, Y> operator ++ (uswizzle2<X, Y>& i, int) { uswizzle2<X, Y> tmp = i; i = i + uint2(u4_1); return tmp; }
+	hlslpp_inline uswizzle2<X, Y> operator ++ (uswizzle2<X, Y>& i, int) { uswizzle2<X, Y> tmp = i; i = i + uint2(_hlslpp_set1_epu32(1u)); return tmp; }
 	template<int X, int Y, int Z>
-	hlslpp_inline uswizzle3<X, Y, Z> operator ++ (uswizzle3<X, Y, Z>& i, int) { uswizzle3<X, Y, Z> tmp = i; i = i + uint3(u4_1); return tmp; }
+	hlslpp_inline uswizzle3<X, Y, Z> operator ++ (uswizzle3<X, Y, Z>& i, int) { uswizzle3<X, Y, Z> tmp = i; i = i + uint3(_hlslpp_set1_epu32(1u)); return tmp; }
 	template<int X, int Y, int Z, int W>
-	hlslpp_inline uswizzle4<X, Y, Z, W> operator ++ (uswizzle4<X, Y, Z, W>& i, int) { uswizzle4<X, Y, Z, W> tmp = i; i = i + uint4(u4_1); return tmp; }
+	hlslpp_inline uswizzle4<X, Y, Z, W> operator ++ (uswizzle4<X, Y, Z, W>& i, int) { uswizzle4<X, Y, Z, W> tmp = i; i = i + uint4(_hlslpp_set1_epu32(1u)); return tmp; }
 
 	hlslpp_inline uint1 operator -- (uint1& i, int) { uint1 tmp = i; i = i - uint1(1); return tmp; }
 	hlslpp_inline uint2 operator -- (uint2& i, int) { uint2 tmp = i; i = i - uint2(1); return tmp; }
@@ -179,13 +176,13 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_BEGIN
 	hlslpp_inline uint4 operator -- (uint4& i, int) { uint4 tmp = i; i = i - uint4(1); return tmp; }
 
 	template<int X>
-	hlslpp_inline uswizzle1<X> operator -- (uswizzle1<X>& i, int) { uswizzle1<X> tmp = i; i = i - uint1(u4_1); return tmp; }
+	hlslpp_inline uswizzle1<X> operator -- (uswizzle1<X>& i, int) { uswizzle1<X> tmp = i; i = i - uint1(_hlslpp_set1_epu32(1u)); return tmp; }
 	template<int X, int Y>
-	hlslpp_inline uswizzle2<X, Y> operator -- (uswizzle2<X, Y>& i, int) { uswizzle2<X, Y> tmp = i; i = i - uint2(u4_1); return tmp; }
+	hlslpp_inline uswizzle2<X, Y> operator -- (uswizzle2<X, Y>& i, int) { uswizzle2<X, Y> tmp = i; i = i - uint2(_hlslpp_set1_epu32(1u)); return tmp; }
 	template<int X, int Y, int Z>
-	hlslpp_inline uswizzle3<X, Y, Z> operator -- (uswizzle3<X, Y, Z>& i, int) { uswizzle3<X, Y, Z> tmp = i; i = i - uint3(u4_1); return tmp; }
+	hlslpp_inline uswizzle3<X, Y, Z> operator -- (uswizzle3<X, Y, Z>& i, int) { uswizzle3<X, Y, Z> tmp = i; i = i - uint3(_hlslpp_set1_epu32(1u)); return tmp; }
 	template<int X, int Y, int Z, int W>
-	hlslpp_inline uswizzle4<X, Y, Z, W> operator -- (uswizzle4<X, Y, Z, W>& i, int) { uswizzle4<X, Y, Z, W> tmp = i; i = i - uint4(u4_1); return tmp; }
+	hlslpp_inline uswizzle4<X, Y, Z, W> operator -- (uswizzle4<X, Y, Z, W>& i, int) { uswizzle4<X, Y, Z, W> tmp = i; i = i - uint4(_hlslpp_set1_epu32(1u)); return tmp; }
 
 HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 

@@ -8,25 +8,12 @@
 
 hlslpp_module_export namespace hlslpp
 {
-	const n128i i4_0x55555555 = _hlslpp_set1_epi32((int)0x55555555);
-	const n128i i4_0x33333333 = _hlslpp_set1_epi32((int)0x33333333);
-	const n128i i4_0x0f0f0f0f = _hlslpp_set1_epi32((int)0x0f0f0f0f);
-	const n128i i4_0x01010101 = _hlslpp_set1_epi32((int)0x01010101);
-	const n128i i4_0x0000003f = _hlslpp_set1_epi32((int)0x0000003f);
-	const n128i i4_0xaaaaaaaa = _hlslpp_set1_epi32((int)0xaaaaaaaa);
-	const n128i i4_0xcccccccc = _hlslpp_set1_epi32((int)0xcccccccc);
-	const n128i i4_0xf0f0f0f0 = _hlslpp_set1_epi32((int)0xf0f0f0f0);
-	const n128i i4_0x00ff00ff = _hlslpp_set1_epi32((int)0x00ff00ff);
-	const n128i i4_0xff00ff00 = _hlslpp_set1_epi32((int)0xff00ff00);
-	const n128i i4_0x0000ffff = _hlslpp_set1_epi32((int)0x0000ffff);
-	const n128i i4_0xffff0000 = _hlslpp_set1_epi32((int)0xffff0000);
-
 	// https://stackoverflow.com/questions/109023/how-to-count-the-number-of-set-bits-in-a-32-bit-integer
 	hlslpp_inline n128i _hlslpp_countbits_epi32(n128i i)
 	{
-		i = _hlslpp_sub_epi32(i, _hlslpp_and_si128(_hlslpp_srli_epi32(i, 1), i4_0x55555555));
-		i = _hlslpp_add_epi32(_hlslpp_and_si128(i, i4_0x33333333), _hlslpp_and_si128(_hlslpp_srli_epi32(i, 2), i4_0x33333333));
-		i = _hlslpp_srli_epi32(_hlslpp_mul_epi32(_hlslpp_and_si128(_hlslpp_add_epi32(i, _hlslpp_srli_epi32(i, 4)), i4_0x0f0f0f0f), i4_0x01010101), 24);
+		i = _hlslpp_sub_epi32(i, _hlslpp_and_si128(_hlslpp_srli_epi32(i, 1), _hlslpp_set1_epi32((int)0x55555555)));
+		i = _hlslpp_add_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0x33333333)), _hlslpp_and_si128(_hlslpp_srli_epi32(i, 2), _hlslpp_set1_epi32((int)0x33333333)));
+		i = _hlslpp_srli_epi32(_hlslpp_mul_epi32(_hlslpp_and_si128(_hlslpp_add_epi32(i, _hlslpp_srli_epi32(i, 4)), _hlslpp_set1_epi32((int)0x0f0f0f0f)), _hlslpp_set1_epi32((int)0x01010101)), 24);
 		return i;
 	}
 
@@ -75,7 +62,7 @@ hlslpp_module_export namespace hlslpp
 		r = _hlslpp_or_si128(r, _hlslpp_srli_epi32(r, 16));
 
 		// Convert the bit count to a zero-based index. Both 0 and -1 give a count of 0.
-		return _hlslpp_sub_epi32(_hlslpp_countbits_epi32(r), i4_1);
+		return _hlslpp_sub_epi32(_hlslpp_countbits_epi32(r), _hlslpp_set1_epi32(1));
 	}
 
 	// https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/firstbitlow
@@ -85,7 +72,7 @@ hlslpp_module_export namespace hlslpp
 	{
 		// Isolate the lowest set bit. Subtracting one sets every bit below it.
 		const n128i lowestBit = _hlslpp_and_si128(i, _hlslpp_sub_epi32(_hlslpp_setzero_epi32(), i));
-		const n128i lowerBits = _hlslpp_sub_epi32(lowestBit, i4_1);
+		const n128i lowerBits = _hlslpp_sub_epi32(lowestBit, _hlslpp_set1_epi32(1));
 
 		// Count the trailing zeros, returning -1 when no bit is set.
 		return _hlslpp_or_si128(_hlslpp_countbits_epi32(lowerBits), _hlslpp_cmpeq_epi32(i, _hlslpp_setzero_epi32()));
@@ -94,11 +81,21 @@ hlslpp_module_export namespace hlslpp
 	// https://stackoverflow.com/questions/21619397/reverse-all-bits-in-an-int-and-return-the-int
 	hlslpp_inline n128i _hlslpp_reversebits_epi32(n128i i)
 	{
-		i = _hlslpp_or_si128(_hlslpp_slli_epi32(_hlslpp_and_si128(i, i4_0x55555555), 1), _hlslpp_srli_epi32(_hlslpp_and_si128(i, i4_0xaaaaaaaa), 1));
-		i = _hlslpp_or_si128(_hlslpp_slli_epi32(_hlslpp_and_si128(i, i4_0x33333333), 2), _hlslpp_srli_epi32(_hlslpp_and_si128(i, i4_0xcccccccc), 2));
-		i = _hlslpp_or_si128(_hlslpp_slli_epi32(_hlslpp_and_si128(i, i4_0x0f0f0f0f), 4), _hlslpp_srli_epi32(_hlslpp_and_si128(i, i4_0xf0f0f0f0), 4));
-		i = _hlslpp_or_si128(_hlslpp_slli_epi32(_hlslpp_and_si128(i, i4_0x00ff00ff), 8), _hlslpp_srli_epi32(_hlslpp_and_si128(i, i4_0xff00ff00), 8));
-		i = _hlslpp_or_si128(_hlslpp_slli_epi32(_hlslpp_and_si128(i, i4_0x0000ffff), 16), _hlslpp_srli_epi32(_hlslpp_and_si128(i, i4_0xffff0000), 16));
+		i = _hlslpp_or_si128(
+			_hlslpp_slli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0x55555555)), 1),
+			_hlslpp_srli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0xaaaaaaaa)), 1));
+		i = _hlslpp_or_si128(
+			_hlslpp_slli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0x33333333)), 2),
+			_hlslpp_srli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0xcccccccc)), 2));
+		i = _hlslpp_or_si128(
+			_hlslpp_slli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0x0f0f0f0f)), 4),
+			_hlslpp_srli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0xf0f0f0f0)), 4));
+		i = _hlslpp_or_si128(
+			_hlslpp_slli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0x00ff00ff)), 8),
+			_hlslpp_srli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0xff00ff00)), 8));
+		i = _hlslpp_or_si128(
+			_hlslpp_slli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0x0000ffff)), 16),
+			_hlslpp_srli_epi32(_hlslpp_and_si128(i, _hlslpp_set1_epi32((int)0xffff0000)), 16));
 		return i;
 	}
 }
@@ -138,55 +135,55 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_BEGIN
 
 	// Pre-increment
 
-	hlslpp_inline int1& operator ++ (int1& i) { i = i + int1(i4_1); return i; }
-	hlslpp_inline int2& operator ++ (int2& i) { i = i + int2(i4_1); return i; }
-	hlslpp_inline int3& operator ++ (int3& i) { i = i + int3(i4_1); return i; }
-	hlslpp_inline int4& operator ++ (int4& i) { i = i + int4(i4_1); return i; }
+	hlslpp_inline int1& operator ++ (int1& i) { i = i + int1(_hlslpp_set1_epi32(1)); return i; }
+	hlslpp_inline int2& operator ++ (int2& i) { i = i + int2(_hlslpp_set1_epi32(1)); return i; }
+	hlslpp_inline int3& operator ++ (int3& i) { i = i + int3(_hlslpp_set1_epi32(1)); return i; }
+	hlslpp_inline int4& operator ++ (int4& i) { i = i + int4(_hlslpp_set1_epi32(1)); return i; }
 
-	template<int X> hlslpp_inline iswizzle1<X>& operator ++ (iswizzle1<X>& i) { i = i + int1(i4_1); return i; }
-	template<int X, int Y> hlslpp_inline iswizzle2<X, Y>& operator ++ (iswizzle2<X, Y>& i) { i = i + int2(i4_1); return i; }
-	template<int X, int Y, int Z> hlslpp_inline iswizzle3<X, Y, Z>& operator ++ (iswizzle3<X, Y, Z>& i) { i = i + int3(i4_1); return i; }
-	template<int X, int Y, int Z, int W> hlslpp_inline iswizzle4<X, Y, Z, W>& operator ++ (iswizzle4<X, Y, Z, W>& i) { i = i + int4(i4_1); return i; }
+	template<int X> hlslpp_inline iswizzle1<X>& operator ++ (iswizzle1<X>& i) { i = i + int1(_hlslpp_set1_epi32(1)); return i; }
+	template<int X, int Y> hlslpp_inline iswizzle2<X, Y>& operator ++ (iswizzle2<X, Y>& i) { i = i + int2(_hlslpp_set1_epi32(1)); return i; }
+	template<int X, int Y, int Z> hlslpp_inline iswizzle3<X, Y, Z>& operator ++ (iswizzle3<X, Y, Z>& i) { i = i + int3(_hlslpp_set1_epi32(1)); return i; }
+	template<int X, int Y, int Z, int W> hlslpp_inline iswizzle4<X, Y, Z, W>& operator ++ (iswizzle4<X, Y, Z, W>& i) { i = i + int4(_hlslpp_set1_epi32(1)); return i; }
 
-	hlslpp_inline int1& operator -- (int1& i) { i = i - int1(i4_1); return i; }
-	hlslpp_inline int2& operator -- (int2& i) { i = i - int2(i4_1); return i; }
-	hlslpp_inline int3& operator -- (int3& i) { i = i - int3(i4_1); return i; }
-	hlslpp_inline int4& operator -- (int4& i) { i = i - int4(i4_1); return i; }
+	hlslpp_inline int1& operator -- (int1& i) { i = i - int1(_hlslpp_set1_epi32(1)); return i; }
+	hlslpp_inline int2& operator -- (int2& i) { i = i - int2(_hlslpp_set1_epi32(1)); return i; }
+	hlslpp_inline int3& operator -- (int3& i) { i = i - int3(_hlslpp_set1_epi32(1)); return i; }
+	hlslpp_inline int4& operator -- (int4& i) { i = i - int4(_hlslpp_set1_epi32(1)); return i; }
 
-	template<int X> hlslpp_inline iswizzle1<X>& operator -- (iswizzle1<X>& i) { i = i - int1(i4_1); return i; }
-	template<int X, int Y> hlslpp_inline iswizzle2<X, Y>& operator -- (iswizzle2<X, Y>& i) { i = i - int2(i4_1); return i; }
-	template<int X, int Y, int Z> hlslpp_inline iswizzle3<X, Y, Z>& operator -- (iswizzle3<X, Y, Z>& i) { i = i - int3(i4_1); return i; }
-	template<int X, int Y, int Z, int W> hlslpp_inline iswizzle4<X, Y, Z, W>& operator -- (iswizzle4<X, Y, Z, W>& i) { i = i - int4(i4_1); return i; }
+	template<int X> hlslpp_inline iswizzle1<X>& operator -- (iswizzle1<X>& i) { i = i - int1(_hlslpp_set1_epi32(1)); return i; }
+	template<int X, int Y> hlslpp_inline iswizzle2<X, Y>& operator -- (iswizzle2<X, Y>& i) { i = i - int2(_hlslpp_set1_epi32(1)); return i; }
+	template<int X, int Y, int Z> hlslpp_inline iswizzle3<X, Y, Z>& operator -- (iswizzle3<X, Y, Z>& i) { i = i - int3(_hlslpp_set1_epi32(1)); return i; }
+	template<int X, int Y, int Z, int W> hlslpp_inline iswizzle4<X, Y, Z, W>& operator -- (iswizzle4<X, Y, Z, W>& i) { i = i - int4(_hlslpp_set1_epi32(1)); return i; }
 
 	// Post-increment
 
-	hlslpp_inline int1 operator ++ (int1& i, int) { int1 tmp = i; i = i + int1(i4_1); return tmp; }
-	hlslpp_inline int2 operator ++ (int2& i, int) { int2 tmp = i; i = i + int2(i4_1); return tmp; }
-	hlslpp_inline int3 operator ++ (int3& i, int) { int3 tmp = i; i = i + int3(i4_1); return tmp; }
-	hlslpp_inline int4 operator ++ (int4& i, int) { int4 tmp = i; i = i + int4(i4_1); return tmp; }
+	hlslpp_inline int1 operator ++ (int1& i, int) { int1 tmp = i; i = i + int1(_hlslpp_set1_epi32(1)); return tmp; }
+	hlslpp_inline int2 operator ++ (int2& i, int) { int2 tmp = i; i = i + int2(_hlslpp_set1_epi32(1)); return tmp; }
+	hlslpp_inline int3 operator ++ (int3& i, int) { int3 tmp = i; i = i + int3(_hlslpp_set1_epi32(1)); return tmp; }
+	hlslpp_inline int4 operator ++ (int4& i, int) { int4 tmp = i; i = i + int4(_hlslpp_set1_epi32(1)); return tmp; }
 
 	template<int X>
-	hlslpp_inline iswizzle1<X> operator ++ (iswizzle1<X>& i, int) { iswizzle1<X> tmp = i; i = i + int1(i4_1); return tmp; }
+	hlslpp_inline iswizzle1<X> operator ++ (iswizzle1<X>& i, int) { iswizzle1<X> tmp = i; i = i + int1(_hlslpp_set1_epi32(1)); return tmp; }
 	template<int X, int Y>
-	hlslpp_inline iswizzle2<X, Y> operator ++ (iswizzle2<X, Y>& i, int) { iswizzle2<X, Y> tmp = i; i = i + int2(i4_1); return tmp; }
+	hlslpp_inline iswizzle2<X, Y> operator ++ (iswizzle2<X, Y>& i, int) { iswizzle2<X, Y> tmp = i; i = i + int2(_hlslpp_set1_epi32(1)); return tmp; }
 	template<int X, int Y, int Z>
-	hlslpp_inline iswizzle3<X, Y, Z> operator ++ (iswizzle3<X, Y, Z>& i, int) { iswizzle3<X, Y, Z> tmp = i; i = i + int3(i4_1); return tmp; }
+	hlslpp_inline iswizzle3<X, Y, Z> operator ++ (iswizzle3<X, Y, Z>& i, int) { iswizzle3<X, Y, Z> tmp = i; i = i + int3(_hlslpp_set1_epi32(1)); return tmp; }
 	template<int X, int Y, int Z, int W>
-	hlslpp_inline iswizzle4<X, Y, Z, W> operator ++ (iswizzle4<X, Y, Z, W>& i, int) { iswizzle4<X, Y, Z, W> tmp = i; i = i + int4(i4_1); return tmp; }
+	hlslpp_inline iswizzle4<X, Y, Z, W> operator ++ (iswizzle4<X, Y, Z, W>& i, int) { iswizzle4<X, Y, Z, W> tmp = i; i = i + int4(_hlslpp_set1_epi32(1)); return tmp; }
 
-	hlslpp_inline int1 operator -- (int1& i, int) { int1 tmp = i; i = i - int1(i4_1); return tmp; }
-	hlslpp_inline int2 operator -- (int2& i, int) { int2 tmp = i; i = i - int2(i4_1); return tmp; }
-	hlslpp_inline int3 operator -- (int3& i, int) { int3 tmp = i; i = i - int3(i4_1); return tmp; }
-	hlslpp_inline int4 operator -- (int4& i, int) { int4 tmp = i; i = i - int4(i4_1); return tmp; }
+	hlslpp_inline int1 operator -- (int1& i, int) { int1 tmp = i; i = i - int1(_hlslpp_set1_epi32(1)); return tmp; }
+	hlslpp_inline int2 operator -- (int2& i, int) { int2 tmp = i; i = i - int2(_hlslpp_set1_epi32(1)); return tmp; }
+	hlslpp_inline int3 operator -- (int3& i, int) { int3 tmp = i; i = i - int3(_hlslpp_set1_epi32(1)); return tmp; }
+	hlslpp_inline int4 operator -- (int4& i, int) { int4 tmp = i; i = i - int4(_hlslpp_set1_epi32(1)); return tmp; }
 
 	template<int X>
-	hlslpp_inline iswizzle1<X> operator -- (iswizzle1<X>& i, int) { iswizzle1<X> tmp = i; i = i - int1(i4_1); return tmp; }
+	hlslpp_inline iswizzle1<X> operator -- (iswizzle1<X>& i, int) { iswizzle1<X> tmp = i; i = i - int1(_hlslpp_set1_epi32(1)); return tmp; }
 	template<int X, int Y>
-	hlslpp_inline iswizzle2<X, Y> operator -- (iswizzle2<X, Y>& i, int) { iswizzle2<X, Y> tmp = i; i = i - int2(i4_1); return tmp; }
+	hlslpp_inline iswizzle2<X, Y> operator -- (iswizzle2<X, Y>& i, int) { iswizzle2<X, Y> tmp = i; i = i - int2(_hlslpp_set1_epi32(1)); return tmp; }
 	template<int X, int Y, int Z>
-	hlslpp_inline iswizzle3<X, Y, Z> operator -- (iswizzle3<X, Y, Z>& i, int) { iswizzle3<X, Y, Z> tmp = i; i = i - int3(i4_1); return tmp; }
+	hlslpp_inline iswizzle3<X, Y, Z> operator -- (iswizzle3<X, Y, Z>& i, int) { iswizzle3<X, Y, Z> tmp = i; i = i - int3(_hlslpp_set1_epi32(1)); return tmp; }
 	template<int X, int Y, int Z, int W>
-	hlslpp_inline iswizzle4<X, Y, Z, W> operator -- (iswizzle4<X, Y, Z, W>& i, int) { iswizzle4<X, Y, Z, W> tmp = i; i = i - int4(i4_1); return tmp; }
+	hlslpp_inline iswizzle4<X, Y, Z, W> operator -- (iswizzle4<X, Y, Z, W>& i, int) { iswizzle4<X, Y, Z, W> tmp = i; i = i - int4(_hlslpp_set1_epi32(1)); return tmp; }
 
 HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 

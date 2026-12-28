@@ -175,19 +175,19 @@ hlslpp_inline __vector4 __vrcp(__vector4 x)
 
 #define _hlslpp_rcp_ps(x)						__vrcp((x))
 
-#define _hlslpp_neg_ps(x)						__vxor((x), f4negativeMask)
+#define _hlslpp_neg_ps(x)						__vxor((x), __vset1(0x80000000u))
 
 #define _hlslpp_madd_ps(x, y, z)				__vmaddfp((x), (y), (z)) // x * y + z
 #define _hlslpp_msub_ps(x, y, z)				_hlslpp_neg_ps(__vnmsubfp((x), (y), (z))) // Negate because __vnmsubfp does -(x * y - z)
 #define _hlslpp_subm_ps(x, y, z)				__vnmsubfp((y), (z), (x)) // x - y * z
 
-#define _hlslpp_abs_ps(x)						__vand(f4absMask, (x))
+#define _hlslpp_abs_ps(x)						__vand(__vset1(0x7fffffff), (x))
 
 #define _hlslpp_rsqrt_ps(x)						__vrsqrt(x)
 #define _hlslpp_sqrt_ps(x)						__vsqrt(x)
 
 #define _hlslpp_cmpeq_ps(x, y)					__vcmpeqfp((x), (y))
-#define _hlslpp_cmpneq_ps(x, y)					__vxor(__vcmpeqfp((x), (y)), f4_fff)
+#define _hlslpp_cmpneq_ps(x, y)					__vxor(__vcmpeqfp((x), (y)), __vspltisw(-1))
 
 #define _hlslpp_cmpgt_ps(x, y)					__vcmpgtfp((x), (y))
 #define _hlslpp_cmpge_ps(x, y)					__vcmpgefp((x), (y))
@@ -215,7 +215,7 @@ hlslpp_inline __vector4 __vrcp(__vector4 x)
 
 #define _hlslpp_and_ps(x, y)					__vand((x), (y))
 #define _hlslpp_andnot_ps(x, y)					__vandc((y), (x))
-#define _hlslpp_not_ps(x)						__vandc(f4_fff, (x))
+#define _hlslpp_not_ps(x)						__vandc(__vspltisw(-1), (x))
 #define _hlslpp_or_ps(x, y)						__vor((x), (y))
 #define _hlslpp_xor_ps(x, y)					__vxor((x), (y))
 
@@ -368,7 +368,7 @@ hlslpp_inline n128i _hlslpp_abs_epi32(n128i x)
 }
 
 #define _hlslpp_cmpeq_epi32(x, y)				__vcmpequw((x), (y))
-#define _hlslpp_cmpneq_epi32(x, y)				__vxor(__vcmpequw((x), (y)), f4_fff)
+#define _hlslpp_cmpneq_epi32(x, y)				__vxor(__vcmpequw((x), (y)), __vspltisw(-1))
 
 #define _hlslpp_cmpgt_epi32(x, y)				__vcmpgtsw((x), (y))
 #define _hlslpp_cmpge_epi32(x, y)				__vor(__vcmpgtsw((x), (y)), __vcmpequw((x), (y)))
@@ -384,11 +384,11 @@ hlslpp_inline n128i _hlslpp_abs_epi32(n128i x)
 #define _hlslpp_blend_epi32(x, y, mask)			_hlslpp_blend_ps((x), (y), (mask))
 
 #define _hlslpp_clamp_epi32(x, minx, maxx)		__vmaxsw(__vminsw((x), (maxx)), (minx))
-#define _hlslpp_sat_epi32(x)					__vmaxsw(__vminsw((x), i4_1), _hlslpp_setzero_epi32())
+#define _hlslpp_sat_epi32(x)					__vmaxsw(__vminsw((x), __vspltisw(1)), _hlslpp_setzero_epi32())
 
 #define _hlslpp_and_si128(x, y)					__vand((x), (y))
 #define _hlslpp_andnot_si128(x, y)				__vandc((y), (x))
-#define _hlslpp_not_si128(x)					__vandc(i4fffMask, (x))
+#define _hlslpp_not_si128(x)					__vandc(__vspltisw(-1), (x))
 #define _hlslpp_or_si128(x, y)					__vor((x), (y))
 #define _hlslpp_xor_si128(x, y)					__vxor((x), (y))
 
@@ -483,7 +483,7 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_subm_epu32(x, y, z)				__vcfpuxws(__vnmsubfp(__vcuxwfp((z), 0), __vcuxwfp((x), 0), __vcuxwfp((y), 0)))
 
 #define _hlslpp_cmpeq_epu32(x, y)				__vcmpequw((x), (y))
-#define _hlslpp_cmpneq_epu32(x, y)				__vxor(__vcmpequw((x), (y)), f4_fff)
+#define _hlslpp_cmpneq_epu32(x, y)				__vxor(__vcmpequw((x), (y)), __vspltisw(-1))
 
 #define _hlslpp_cmpgt_epu32(x, y)				__vcmpgtuw((x), (y))
 #define _hlslpp_cmpge_epu32(x, y)				__vor(__vcmpgtuw((x), (y)), __vcmpequw((x), (y)))
@@ -498,7 +498,7 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_blend_epu32(x, y, mask)			_hlslpp_blend_ps((x), (y), (mask))
 
 #define _hlslpp_clamp_epu32(x, minx, maxx)		__vmaxuw(__vminuw((x), (maxx)), (minx))
-#define _hlslpp_sat_epu32(x)					__vminuw((x), u4_1)
+#define _hlslpp_sat_epu32(x)					__vminuw((x), __vspltisw(1))
 
 #define _hlslpp_perm_epu32(x, X, Y, Z, W)		hlslpp::permute<X, Y, Z, W>((x))
 #define _hlslpp_shuffle_epu32(x, y, X, Y, A, B)	__vperm((x), (y), __vperm_mask<X, Y, 4 + A, 4 + B>())

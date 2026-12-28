@@ -80,7 +80,7 @@ hlslpp_module_export namespace hlslpp
 	// Also assume that the axis is normalized
 	hlslpp_inline n128 _hlslpp_quat_axis_angle_ps(const n128 axis, const n128 angle)
 	{
-		n128 angle05 = _hlslpp_mul_ps(angle, f4_05);
+		n128 angle05 = _hlslpp_mul_ps(angle, _hlslpp_set1_ps(0.5f));
 		n128 sin     = _hlslpp_mul_ps(_hlslpp_sin_ps(angle05), axis);
 		n128 cos     = _hlslpp_cos_ps(angle05);
 		n128 result  = _hlslpp_blend_ps(sin, cos, HLSLPP_BLEND_MASK(1, 1, 1, 0));
@@ -101,8 +101,8 @@ hlslpp_module_export namespace hlslpp
 		//
 		// cos^2(x) + sin^2(x) = 1
 
-		n128 cosangle05 = _hlslpp_sqrt_ps(_hlslpp_madd_ps(f4_05, cosangle, f4_05));
-		n128 sinangle05 = _hlslpp_mul_ps(_hlslpp_sqrt_ps(_hlslpp_subm_ps(f4_1, cosangle05, cosangle05)), sign);
+		n128 cosangle05 = _hlslpp_sqrt_ps(_hlslpp_madd_ps(_hlslpp_set1_ps(0.5f), cosangle, _hlslpp_set1_ps(0.5f)));
+		n128 sinangle05 = _hlslpp_mul_ps(_hlslpp_sqrt_ps(_hlslpp_subm_ps(_hlslpp_set1_ps(1.0f), cosangle05, cosangle05)), sign);
 		n128 sinAxis = _hlslpp_mul_ps(sinangle05, axis);
 		n128 result = _hlslpp_blend_ps(sinAxis, cosangle05, HLSLPP_BLEND_MASK(1, 1, 1, 0));
 		return result;
@@ -111,7 +111,7 @@ hlslpp_module_export namespace hlslpp
 	// http://d.hatena.ne.jp/ohtorii/20150424/p1
 	inline n128 _hlslpp_quat_euler_zxy_ps(const n128 angles)
 	{
-		n128 angles05 = _hlslpp_mul_ps(angles, f4_05);
+		n128 angles05 = _hlslpp_mul_ps(angles, _hlslpp_set1_ps(0.5f));
 		n128 sin = _hlslpp_sin_ps(angles05);
 		n128 cos = _hlslpp_cos_ps(angles05);
 
@@ -145,10 +145,10 @@ hlslpp_module_export namespace hlslpp
 		n128 cosHalfTheta       = _hlslpp_dot4_ps(q0, q1);
 
 		// Small imprecisions in the incoming quaternions can cause the dot product to be very slightly larger than 1 which will cause a nan in acos
-		cosHalfTheta            = _hlslpp_clamp_ps(cosHalfTheta, f4_minus1, f4_1);
+		cosHalfTheta            = _hlslpp_clamp_ps(cosHalfTheta, _hlslpp_set1_ps(-1.0f), _hlslpp_set1_ps(1.0f));
 
-		n128 t4                 = _hlslpp_shuf_xxxx_ps(t, f4_1); // Contains t, t, 1, unused
-		n128 oneMinusT          = _hlslpp_sub_ps(f4_1, t4);      // Contains 1 - t, 1 - t, 0, unused
+		n128 t4                 = _hlslpp_shuf_xxxx_ps(t, _hlslpp_set1_ps(1.0f)); // Contains t, t, 1, unused
+		n128 oneMinusT          = _hlslpp_sub_ps(_hlslpp_set1_ps(1.0f), t4);      // Contains 1 - t, 1 - t, 0, unused
 		n128 lerpFactors        = _hlslpp_blend_ps(oneMinusT, t4, HLSLPP_BLEND_MASK(1, 0, 0, 1)); // Contains (1 - t), t, 1, unused
 
 		n128 halfTheta          = _hlslpp_acos_ps(cosHalfTheta);
@@ -225,7 +225,7 @@ hlslpp_module_export namespace hlslpp
 		n128 q_yxx_2	= _hlslpp_perm_yxxx_ps(q_xyz_2);  // q.y * q.y, q.x * q.x, q.x * q.x
 		n128 q_zzy_2	= _hlslpp_perm_zzyx_ps(q_xyz_2);  // q.z * q.z, q.z * q.z, q.y * q.y
 
-		n128 oneMinus_2 = _hlslpp_sub_ps(f4_05, _hlslpp_add_ps(q_yxx_2, q_zzy_2)); // 0.5 - (q.y * q.y + q.z * q.z), 0.5 - (q.x * q.x + q.z * q.z), 0.5 - (q.x * q.x + q.y * q.y)
+		n128 oneMinus_2 = _hlslpp_sub_ps(_hlslpp_set1_ps(0.5f), _hlslpp_add_ps(q_yxx_2, q_zzy_2)); // 0.5 - (q.y * q.y + q.z * q.z), 0.5 - (q.x * q.x + q.z * q.z), 0.5 - (q.x * q.x + q.y * q.y)
 		oneMinus_2		= _hlslpp_add_ps(oneMinus_2, oneMinus_2); // 1.0 - 2 * (q.y * q.y + q.z * q.z), 1.0 - 2 * (q.x * q.x + q.z * q.z), 1.0 - 2 * (q.x * q.x + q.y * q.y)
 
 		row0 = _hlslpp_blend_ps(oneMinus_2, q_add,	HLSLPP_BLEND_MASK(1, 0, 0, 0));
@@ -267,7 +267,7 @@ hlslpp_module_export namespace hlslpp
 		n128 m22_nnpp = _hlslpp_xor_ps(m22, _hlslpp_set_ps(-0.0f, -0.0f,  0.0f, 0.0f));
 
 		n128 t_4_1 = _hlslpp_add_ps(m00_pnnp, m11_npnp);
-		n128 t_4_2 = _hlslpp_add_ps(m22_nnpp, f4_1);
+		n128 t_4_2 = _hlslpp_add_ps(m22_nnpp, _hlslpp_set1_ps(1.0f));
 		n128 d_4   = _hlslpp_add_ps(t_4_1, t_4_2);
 
 		// float s1 = m12 - m21; float a1 = m12 + m21;
@@ -345,9 +345,9 @@ hlslpp_module_export namespace hlslpp
 	//hlslpp_inline quaternion exp(quaternion& q) { return quaternion(_hlslpp_exp_ps(q._vec)); }
 	hlslpp_inline_nodiscard quaternion	frac(const quaternion& q) { return quaternion(_hlslpp_frac_ps(q.vec)); }
 	hlslpp_inline_nodiscard quaternion	inverse(const quaternion& q) { return quaternion(_hlslpp_quat_inverse_ps(q.vec)); }
-	hlslpp_inline_nodiscard float4		isfinite(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isfinite_ps(q.vec), f4_1)); }
-	hlslpp_inline_nodiscard float4		isinf(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isinf_ps(q.vec), f4_1)); }
-	hlslpp_inline_nodiscard float4		isnan(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isnan_ps(q.vec), f4_1)); }
+	hlslpp_inline_nodiscard float4		isfinite(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isfinite_ps(q.vec), _hlslpp_set1_ps(1.0f))); }
+	hlslpp_inline_nodiscard float4		isinf(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isinf_ps(q.vec), _hlslpp_set1_ps(1.0f))); }
+	hlslpp_inline_nodiscard float4		isnan(const quaternion& q) { return float4(_hlslpp_and_ps(_hlslpp_isnan_ps(q.vec), _hlslpp_set1_ps(1.0f))); }
 	hlslpp_inline_nodiscard float1		length(const quaternion& q) { return float1(_hlslpp_sqrt_ps(_hlslpp_dot4_ps(q.vec, q.vec))); }
 
 	hlslpp_inline_nodiscard quaternion	lerp(const quaternion& q1, const quaternion& q2, const float1& a) { return quaternion(_hlslpp_quat_lerp_ps(q1.vec, q2.vec, a.vec)); }

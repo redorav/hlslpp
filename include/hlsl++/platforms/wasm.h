@@ -64,7 +64,7 @@ typedef __f64x2 n128d;
 
 #define _hlslpp_and_ps(x, y)					wasm_v128_and((x), (y))
 #define _hlslpp_andnot_ps(x, y)					wasm_v128_andnot((x), (y))
-#define _hlslpp_not_ps(x)						wasm_v128_andnot((x), f4_fff)
+#define _hlslpp_not_ps(x)						wasm_v128_not((x))
 #define _hlslpp_or_ps(x, y)						wasm_v128_or((x), (y))
 #define _hlslpp_xor_ps(x, y)					wasm_v128_xor((x), (y))
 
@@ -241,7 +241,7 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp_mul_epi32(x, y)					wasm_i32x4_mul((x), (y))
 #define _hlslpp_div_epi32(x, y)					wasm_i32x4_trunc_sat_f32x4(wasm_f32x4_div(wasm_f32x4_convert_i32x4(x), wasm_f32x4_convert_i32x4(y)))
 
-#define _hlslpp_neg_epi32(x)					wasm_i32x4_add(wasm_v128_xor((x), i4fffMask), wasm_i32x4_const_splat(1))
+#define _hlslpp_neg_epi32(x)					wasm_i32x4_neg((x))
 
 #define _hlslpp_madd_epi32(x, y, z)				wasm_i32x4_add(wasm_i32x4_mul((x), (y)), (z))
 #define _hlslpp_msub_epi32(x, y, z)				wasm_i32x4_sub(wasm_i32x4_mul((x), (y)), (z))
@@ -266,11 +266,11 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp_blend_epi32(x, y, mask)			wasm_i32x4_shuffle((x), (y), (mask & 1) ? 4 : 0, ((mask >> 1) & 1) ? 5 : 1, ((mask >> 2) & 1) ? 6 : 2, ((mask >> 3) & 1) ? 7 : 3)
 
 #define _hlslpp_clamp_epi32(x, minx, maxx)		wasm_i32x4_max(wasm_i32x4_min((x), (maxx)), (minx))
-#define _hlslpp_sat_epi32(x)					wasm_i32x4_max(wasm_i32x4_min((x), i4_1), _hlslpp_setzero_epi32())
+#define _hlslpp_sat_epi32(x)					wasm_i32x4_max(wasm_i32x4_min((x), wasm_i32x4_const_splat(1)), _hlslpp_setzero_epi32())
 
 #define _hlslpp_and_si128(x, y)					wasm_v128_and((x), (y))
 #define _hlslpp_andnot_si128(x, y)				wasm_v128_andnot((x), (y))
-#define _hlslpp_not_si128(x)					wasm_v128_andnot((x), i4fffMask)
+#define _hlslpp_not_si128(x)					wasm_v128_not((x))
 #define _hlslpp_or_si128(x, y)					wasm_v128_or((x), (y))
 #define _hlslpp_xor_si128(x, y)					wasm_v128_xor((x), (y))
 
@@ -455,7 +455,7 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_blend_epu32(x, y, mask)			_hlslpp_blend_epi32((x), (y), (mask))
 
 #define _hlslpp_clamp_epu32(x, minx, maxx)		_hlslpp_max_epu32(_hlslpp_min_epu32((x), (maxx)), (minx))
-#define _hlslpp_sat_epu32(x)					_hlslpp_min_epu32((x), u4_1)
+#define _hlslpp_sat_epu32(x)					_hlslpp_min_epu32((x), wasm_u32x4_const_splat(1u))
 
 #define _hlslpp_perm_epu32(x, X, Y, Z, W)		_hlslpp_perm_epi32((x), X, Y, Z, W)
 #define _hlslpp_shuffle_epu32(x, y, X, Y, A, B)	_hlslpp_shuffle_epi32((x), (y), X, Y, A, B)
@@ -541,17 +541,16 @@ inline __f32x4 _hlslpp_unpack_rgba8_snorm_epu32(uint32_t p)
 
 #define _hlslpp_rcp_pd(x)						wasm_f64x2_div(wasm_f64x2_const_splat(1.0), (x))
 
-#define _hlslpp_neg_pd(x)						wasm_v128_xor((x), d2negativeMask)
+#define _hlslpp_neg_pd(x)						wasm_f64x2_neg((x))
 
 #define _hlslpp_madd_pd(x, y, z)				wasm_f64x2_add(wasm_f64x2_mul((x), (y)), (z)) // x * y + z
 #define _hlslpp_msub_pd(x, y, z)				wasm_f64x2_sub(wasm_f64x2_mul((x), (y)), (z)) // x * y - z
 #define _hlslpp_subm_pd(x, y, z)				wasm_f64x2_sub((x), wasm_f64x2_mul((y), (z))) // x - y * z
 
-// Reference http://www.liranuna.com/sse-intrinsics-optimizations-in-popular-compilers/
-#define _hlslpp_abs_pd(x)						wasm_v128_and(d2absMask, (x))
+#define _hlslpp_abs_pd(x)						wasm_f64x2_abs((x))
 
 #define _hlslpp_sqrt_pd(x)						wasm_f64x2_sqrt((x))
-#define _hlslpp_rsqrt_pd(x)						wasm_f64x2_div(d2_1, wasm_f64x2_sqrt((x)))
+#define _hlslpp_rsqrt_pd(x)						wasm_f64x2_div(wasm_f64x2_const_splat(1.0), wasm_f64x2_sqrt((x)))
 
 #define _hlslpp_cmpeq_pd(x, y)					wasm_f64x2_eq((x), (y))
 #define _hlslpp_cmpneq_pd(x, y)					wasm_f64x2_ne((x), (y))
@@ -582,7 +581,7 @@ inline __f32x4 _hlslpp_unpack_rgba8_snorm_epu32(uint32_t p)
 
 #define _hlslpp_and_pd(x, y)					wasm_v128_and((x), (y))
 #define _hlslpp_andnot_pd(x, y)					wasm_v128_andnot((x), (y))
-#define _hlslpp_not_pd(x)						wasm_v128_andnot((x), d2_fff)
+#define _hlslpp_not_pd(x)						wasm_v128_not((x))
 #define _hlslpp_or_pd(x, y)						wasm_v128_or((x), (y))
 #define _hlslpp_xor_pd(x, y)					wasm_v128_xor((x), (y))
 
