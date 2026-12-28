@@ -550,7 +550,7 @@ hlslpp_module_export namespace hlslpp
 
 	hlslpp_inline_nodiscard float3x3 mul(const float3x1& m1, const float1x3& m2)
 	{
-		return float3x3(_hlslpp_mul_ps(m1.vec, _hlslpp_perm_xxxx_ps(m2.vec)), _hlslpp_mul_ps(m1.vec, _hlslpp_perm_yyyy_ps(m2.vec)), _hlslpp_mul_ps(m1.vec, _hlslpp_perm_zzzz_ps(m2.vec)));
+		return float3x3(_hlslpp_mul_ps(_hlslpp_perm_xxxx_ps(m1.vec), m2.vec), _hlslpp_mul_ps(_hlslpp_perm_yyyy_ps(m1.vec), m2.vec), _hlslpp_mul_ps(_hlslpp_perm_zzzz_ps(m1.vec), m2.vec));
 	}
 
 	hlslpp_inline_nodiscard float4x3 mul(const float4x1& m1, const float1x3& m2)

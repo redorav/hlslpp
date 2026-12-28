@@ -368,9 +368,9 @@ void RunUnitTestsMatrixFloat()
 
 		float3x3 mat_mmul_3x1_1x3 = mul(mat_bar_3x1, mat_foo_1x3);
 		hlslpp_check(eq(mat_mmul_3x1_1x3,
-			1.11000004f, 2.22000003f, 3.33000016f,
-			2.15000010f, 4.30000019f, 6.45000029f,
-			1.43000007f, 2.86000013f, 4.29000044f));
+			1.11000001f, 2.15000010f, 1.43000007f,
+			2.22000003f, 4.30000019f, 2.86000013f,
+			3.33000016f, 6.45000029f, 4.29000044f));
 
 		float3x4 mat_mmul_3x1_1x4 = mul(mat_bar_3x1, mat_foo_1x4);
 		hlslpp_check(eq(mat_mmul_3x1_1x4,
@@ -423,8 +423,8 @@ void RunUnitTestsMatrixFloat()
 		float1x2 mat_mmul_1x3_3x2 = mul(mat_bar_1x3, mat_foo_3x2);
 		hlslpp_check(eq(mat_mmul_1x3_3x2, 2.20000005f, 2.80000019f));
 
-		//float1x3 mat_mmul_1x3_3x3 = mul(mat_bar_1x3, mat_foo_3x3);
-		//hlslpp_check(eq(mat_mmul_1x3_3x3, 3.00000024f, 3.60000014f, 4.19999981f));
+		float1x3 mat_mmul_1x3_3x3 = mul(mat_bar_1x3, mat_foo_3x3);
+		hlslpp_check(eq(mat_mmul_1x3_3x3, 3.00000024f, 3.60000014f, 4.19999981f));
 
 		float1x4 mat_mmul_1x3_3x4 = mul(mat_bar_1x3, mat_foo_3x4);
 		hlslpp_check(eq(mat_mmul_1x3_3x4, 3.80000019f, 4.40000010f, 5.0f, 5.60000038f));
