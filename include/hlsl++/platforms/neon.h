@@ -275,6 +275,15 @@ hlslpp_inline float32x4_t vrsqrtq_f32(float32x4_t x)
 
 // http://dss.stephanierct.com/DevBlog/?p=8
 
+#if !defined(vrndq_f32)
+hlslpp_inline float32x4_t vrndq_f32(float32x4_t x)
+{
+	// Values with a magnitude of 2^23 or more are already integers and can overflow the conversion
+	uint32x4_t small = vcltq_f32(vabsq_f32(x), vmovq_n_f32(8388608.0f));
+	return vbslq_f32(small, vcvtq_f32_s32(vcvtq_s32_f32(x)), x);
+}
+#endif
+
 #if !defined(vrndmq_f32)
 hlslpp_inline float32x4_t vrndmq_f32(float32x4_t x)
 {
@@ -383,7 +392,7 @@ hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)
 }
 
 #define vandq_f32(x, y) vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
-#define vbicq_f32(x, y) vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32((y)), vreinterpretq_u32_f32((x))))
+#define vbicq_f32(x, y) vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
 #define vmvnq_f32(x)    vreinterpretq_f32_u32(vmvnq_u32(vreinterpretq_u32_f32((x))))
 #define vorrq_f32(x, y) vreinterpretq_f32_u32(vorrq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
 #define veorq_f32(x, y) vreinterpretq_f32_u32(veorq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
@@ -432,7 +441,7 @@ hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)
 // The input mask follows the format for SSE
 #define _hlslpp_blend_ps(x, y, mask)			vbslq_f32(vmov4q_n_u32(((mask) & 1) * 0xffffffff, (((mask) >> 1) & 1) * 0xffffffff, (((mask) >> 2) & 1) * 0xffffffff, (((mask) >> 3) & 1) * 0xffffffff), (y), (x))
 
-#define _hlslpp_trunc_ps(x)						vcvtq_f32_s32(vcvtq_s32_f32(x))
+#define _hlslpp_trunc_ps(x)						vrndq_f32((x))
 #define _hlslpp_floor_ps(x)						vrndmq_f32((x))
 #define _hlslpp_ceil_ps(x)						vrndpq_f32((x))
 #define _hlslpp_round_ps(x)						vrndnq_f32((x))
@@ -954,7 +963,7 @@ hlslpp_inline float64x2_t vrsqrtq_f64(float64x2_t x)
 #define _hlslpp_max_pd(x, y)					vmaxq_f64((x), (y))
 #define _hlslpp_min_pd(x, y)					vminq_f64((x), (y))
 
-#define _hlslpp_trunc_pd(x)						vcvtq_f64_s64(vcvtq_s64_f64(x))
+#define _hlslpp_trunc_pd(x)						vrndq_f64((x))
 #define _hlslpp_floor_pd(x)						vrndmq_f64((x))
 #define _hlslpp_ceil_pd(x)						vrndpq_f64((x))
 #define _hlslpp_round_pd(x)						vrndq_f64((x))
