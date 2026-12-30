@@ -37,24 +37,24 @@ namespace hlslpp
 
 		hlslpp_inline float trunc_float(float f)
 		{
-			return (float)(int)f;
+			return (float)(int64_t)f;
 		}
 
 		hlslpp_inline float floor_float(float f)
 		{
-			float trunc = (float)(int)f;
+			float trunc = (float)(int64_t)f;
 			return trunc > f ? trunc - 1.0f : trunc;
 		}
 
 		hlslpp_inline float ceil_float(float f)
 		{
-			float trunc = (float)(int)f;
+			float trunc = (float)(int64_t)f;
 			return trunc < f ? trunc + 1.0f : trunc;
 		}
 
 		hlslpp_inline float round_float(float f)
 		{
-			float trunc = (float)(int)f;
+			float trunc = (float)(int64_t)f;
 			float frac = f - trunc;
 			float abs_frac = frac >= 0.0f ? frac : -frac;
 			return abs_frac <= 0.5f ? trunc : f >= 0.0f ? trunc + 1.0f : trunc - 1.0f;
