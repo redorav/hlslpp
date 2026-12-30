@@ -359,7 +359,7 @@ hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)
 }
 
 #define vandq_f32(x, y) vreinterpretq_f32_u32(vandq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
-#define vbicq_f32(x, y) vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32((y)), vreinterpretq_u32_f32((x))))
+#define vbicq_f32(x, y) vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
 #define vmvnq_f32(x)    vreinterpretq_f32_u32(vmvnq_u32(vreinterpretq_u32_f32((x))))
 #define vorrq_f32(x, y) vreinterpretq_f32_u32(vorrq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
 #define veorq_f32(x, y) vreinterpretq_f32_u32(veorq_u32(vreinterpretq_u32_f32((x)), vreinterpretq_u32_f32((y))))
@@ -420,7 +420,7 @@ hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)
 
 // http://codesuppository.blogspot.co.uk/2015/02/sse2neonh-porting-guide-and-header-file.html
 #define _hlslpp_and_ps(x, y)					vandq_f32((x), (y))
-#define _hlslpp_andnot_ps(x, y)					vbicq_f32((x), (y))
+#define _hlslpp_andnot_ps(x, y)					vbicq_f32((y), (x))
 #define _hlslpp_not_ps(x)						vmvnq_f32((x))
 #define _hlslpp_or_ps(x, y)						vorrq_f32((x), (y))
 #define _hlslpp_xor_ps(x, y)					veorq_f32((x), (y))

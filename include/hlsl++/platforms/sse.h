@@ -175,14 +175,20 @@ hlslpp_inline n128 _hlslpp_blend_ps(n128 x, n128 y, int mask)
 
 #else
 
-#define _hlslpp_trunc_ps(x)						_mm_cvtepi32_ps(_mm_cvttps_epi32(x))
+hlslpp_inline __m128 _hlslpp_trunc_ps(__m128 x)
+{
+	// Values with a magnitude of 2^23 or more are already integers and can overflow the conversion
+	__m128 trnc = _mm_cvtepi32_ps(_mm_cvttps_epi32(x));
+	__m128 small = _mm_cmplt_ps(_mm_andnot_ps(_mm_set_ps1(-0.0f), x), _mm_set_ps1(8388608.0f));
+	return _mm_or_ps(_mm_and_ps(small, trnc), _mm_andnot_ps(small, x));
+}
 
 // http://dss.stephanierct.com/DevBlog/?p=8
 
 hlslpp_inline __m128 _hlslpp_floor_ps(__m128 x)
 {
 	__m128 ones = _mm_set_ps1(1.0f);
-	__m128 trnc = _mm_cvtepi32_ps(_mm_cvttps_epi32(x)); // Truncate 
+	__m128 trnc = _hlslpp_trunc_ps(x);
 	__m128 tgtx = _mm_cmpgt_ps(trnc, x);
 	return _mm_sub_ps(trnc, _mm_and_ps(tgtx, ones)); // Subtract one if trnc greater than x
 }
@@ -190,7 +196,7 @@ hlslpp_inline __m128 _hlslpp_floor_ps(__m128 x)
 hlslpp_inline __m128 _hlslpp_ceil_ps(__m128 x)
 {
 	__m128 ones = _mm_set_ps1(1.0f);
-	__m128 trnc = _mm_cvtepi32_ps(_mm_cvttps_epi32(x)); // Truncate 
+	__m128 trnc = _hlslpp_trunc_ps(x);
 	__m128 tgtx = _mm_cmplt_ps(trnc, x);
 	return _mm_add_ps(trnc, _mm_and_ps(tgtx, ones)); // Add one if trnc greater than x
 }

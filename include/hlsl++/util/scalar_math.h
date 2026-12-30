@@ -16,18 +16,19 @@ namespace hlslpp
 	{
 		hlslpp_inline float trunc_float(float f)
 		{
-			return (float)(int)f;
+			// Values with a magnitude of 2^23 or more are already integers and can overflow the conversion
+			return f > -8388608.0f && f < 8388608.0f ? (float)(int)f : f;
 		}
 
 		hlslpp_inline float floor_float(float f)
 		{
-			float trunc = (float)(int)f;
+			float trunc = trunc_float(f);
 			return trunc > f ? trunc - 1.0f : trunc;
 		}
 
 		hlslpp_inline float ceil_float(float f)
 		{
-			float trunc = (float)(int)f;
+			float trunc = trunc_float(f);
 			return trunc < f ? trunc + 1.0f : trunc;
 		}
 
