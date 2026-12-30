@@ -14,6 +14,27 @@ namespace hlslpp
 	// Helpers for the scalar functions
 	namespace detail
 	{
+		hlslpp_inline int32_t div_int32(int32_t x, int32_t y)
+		{
+			if (y == 0)
+			{
+				return x < 0 ? INT32_MIN : INT32_MAX;
+			}
+			else if (x == INT32_MIN && y == -1)
+			{
+				return INT32_MAX;
+			}
+			else
+			{
+				return x / y;
+			}
+		}
+
+		hlslpp_inline uint32_t div_uint32(uint32_t x, uint32_t y)
+		{
+			return y == 0 ? UINT32_MAX : x / y;
+		}
+
 		hlslpp_inline float trunc_float(float f)
 		{
 			return (float)(int)f;

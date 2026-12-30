@@ -239,7 +239,28 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp_add_epi32(x, y)					wasm_i32x4_add((x), (y))
 #define _hlslpp_sub_epi32(x, y)					wasm_i32x4_sub((x), (y))
 #define _hlslpp_mul_epi32(x, y)					wasm_i32x4_mul((x), (y))
-#define _hlslpp_div_epi32(x, y)					wasm_i32x4_trunc_sat_f32x4(wasm_f32x4_div(wasm_f32x4_convert_i32x4(x), wasm_f32x4_convert_i32x4(y)))
+
+hlslpp_inline n128i _hlslpp_div_epi32(n128i x, n128i y)
+{
+	// Separate out the integers and convert to double, then perform the division in pairs
+	n128i x_high = wasm_i32x4_shuffle(x, x, 2, 3, 2, 3);
+	n128i y_high = wasm_i32x4_shuffle(y, y, 2, 3, 2, 3);
+	n128d div_low = wasm_f64x2_div(wasm_f64x2_convert_low_i32x4(x), wasm_f64x2_convert_low_i32x4(y));
+	n128d div_high = wasm_f64x2_div(wasm_f64x2_convert_low_i32x4(x_high), wasm_f64x2_convert_low_i32x4(y_high));
+
+	// pmin selects its first operand for nan (0 / 0) and caps +inf and INT32_MIN / -1
+	// pmax clamps -inf to INT32_MIN before packing
+	const n128d upper_limit = wasm_f64x2_splat(INT32_MAX);
+	const n128d lower_limit = wasm_f64x2_splat(INT32_MIN);
+	n128d clamped_low = wasm_f64x2_pmax(lower_limit, wasm_f64x2_pmin(upper_limit, div_low));
+	n128d clamped_high = wasm_f64x2_pmax(lower_limit, wasm_f64x2_pmin(upper_limit, div_high));
+
+	// Adding 1.5 * 2^52 puts each truncated quotient in bits [31:0] of its double. Pack those four words
+	const n128d bias = wasm_f64x2_splat(6755399441055744.0);
+	n128d biased_low = wasm_f64x2_add(bias, wasm_f64x2_trunc(clamped_low));
+	n128d biased_high = wasm_f64x2_add(bias, wasm_f64x2_trunc(clamped_high));
+	return wasm_i32x4_shuffle(biased_low, biased_high, 0, 2, 4, 6);
+}
 
 #define _hlslpp_neg_epi32(x)					wasm_i32x4_neg((x))
 
@@ -433,7 +454,25 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_add_epu32(x, y)					wasm_i32x4_add((x), (y))
 #define _hlslpp_sub_epu32(x, y)					wasm_i32x4_sub((x), (y))
 #define _hlslpp_mul_epu32(x, y)					wasm_i32x4_mul((x), (y))
-#define _hlslpp_div_epu32(x, y)					_hlslpp_div_epi32((x), (y))
+
+hlslpp_inline n128u _hlslpp_div_epu32(n128u x, n128u y)
+{
+	n128u x_high = wasm_i32x4_shuffle(x, x, 2, 3, 2, 3);
+	n128u y_high = wasm_i32x4_shuffle(y, y, 2, 3, 2, 3);
+	n128d div_low = wasm_f64x2_div(wasm_f64x2_convert_low_u32x4(x), wasm_f64x2_convert_low_u32x4(y));
+	n128d div_high = wasm_f64x2_div(wasm_f64x2_convert_low_u32x4(x_high), wasm_f64x2_convert_low_u32x4(y_high));
+
+	// pmin returns its first operand for nan (0 / 0) and caps +inf at UINT32_MAX
+	const n128d upper = wasm_f64x2_splat(UINT32_MAX);
+	n128d clamped_low = wasm_f64x2_pmin(upper, div_low);
+	n128d clamped_high = wasm_f64x2_pmin(upper, div_high);
+
+	// Adding 1.5 * 2^52 puts each truncated quotient in bits [31:0] of its double. Pack those four words
+	const n128d bias = wasm_f64x2_splat(6755399441055744.0);
+	n128d biased_low = wasm_f64x2_add(bias, wasm_f64x2_trunc(clamped_low));
+	n128d biased_high = wasm_f64x2_add(bias, wasm_f64x2_trunc(clamped_high));
+	return wasm_i32x4_shuffle(biased_low, biased_high, 0, 2, 4, 6);
+}
 
 #define _hlslpp_madd_epu32(x, y, z)				wasm_i32x4_add(wasm_i32x4_mul((x), (y)), (z))
 #define _hlslpp_msub_epu32(x, y, z)				wasm_i32x4_sub(wasm_i32x4_mul((x), (y)), (z))

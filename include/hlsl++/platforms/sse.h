@@ -414,7 +414,7 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp256_set_ps(x, y, z, w, a, b, c, d)	_mm256_set_ps((d), (c), (b), (a), (w), (z), (y), (x))
 #define _hlslpp256_setzero_ps()						_mm256_setzero_ps()
 
-#define _hlslpp256_set128_ps(lo, hi)				_mm256_insertf128_ps(_mm256_castps128_ps256(lo), (hi), 0x1)
+#define _hlslpp256_set128_ps(low, high)				_mm256_insertf128_ps(_mm256_castps128_ps256(low), (high), 0x1)
 
 #define _hlslpp256_add_ps(x, y)						_mm256_add_ps((x), (y))
 #define _hlslpp256_sub_ps(x, y)						_mm256_sub_ps((x), (y))
@@ -864,7 +864,23 @@ hlslpp_inline n128i _hlslpp_mul_epi32(n128i x, n128i y)
 
 #endif
 
-#define _hlslpp_div_epi32(x, y)					_mm_cvttps_epi32(_mm_div_ps(_mm_cvtepi32_ps(x), _mm_cvtepi32_ps(y)))
+// Double precision preserves the truncated quotient for every pair of 32-bit integers
+// Saturation on division by zero relies on the compiler preserving infinities and nan
+hlslpp_inline n128i _hlslpp_div_epi32(n128i x, n128i y)
+{
+	// minpd selects its second operand for nan (0 / 0) and caps +inf and INT32_MIN / -1
+	// With FP exceptions masked, cvttpd2dq converts -inf to INT32_MIN
+	// This applies to both the mm256 and mm versions
+#if defined(__AVX__)
+	n256d q = _mm256_div_pd(_mm256_cvtepi32_pd(x), _mm256_cvtepi32_pd(y));
+	return _mm256_cvttpd_epi32(_mm256_min_pd(q, _mm256_set1_pd(INT32_MAX)));
+#else
+	const n128d upper = _mm_set1_pd(INT32_MAX);
+	n128d div_low = _mm_div_pd(_mm_cvtepi32_pd(x), _mm_cvtepi32_pd(y));
+	n128d div_high = _mm_div_pd(_mm_cvtepi32_pd(_mm_srli_si128(x, 8)), _mm_cvtepi32_pd(_mm_srli_si128(y, 8)));
+	return _mm_unpacklo_epi64(_mm_cvttpd_epi32(_mm_min_pd(div_low, upper)), _mm_cvttpd_epi32(_mm_min_pd(div_high, upper)));
+#endif
+}
 
 #if defined(__SSSE3__)
 #define _hlslpp_neg_epi32(x)					_mm_sign_epi32((x), _mm_set1_epi32(-1))
@@ -1166,7 +1182,7 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp256_set1_epi32(x)						_mm256_set1_epi32((x))
 #define _hlslpp256_set_epi32(x, y, z, w, a, b, c, d)	_mm256_set_epi32(d, c, b, a, w, z, y, x)
 #define _hlslpp256_setzero_epi32()						_mm256_setzero_si256()
-#define _hlslpp256_set128_epi32(lo, hi)					_mm256_insertf128_si256(_mm256_castsi128_si256(lo), (hi), 0x1)
+#define _hlslpp256_set128_epi32(low, high)					_mm256_insertf128_si256(_mm256_castsi128_si256(low), (high), 0x1)
 
 #define _hlslpp256_low_epi32(x)							_mm256_castsi256_si128((x))
 #define _hlslpp256_high_epi32(x)						_mm256_extractf128_si256((x), 1)
@@ -1208,7 +1224,14 @@ hlslpp_inline n256i _hlslpp256_mul_epi32(n256i x, n256i y)
 
 #endif
 
-#define _hlslpp256_div_epi32(x, y)						_mm256_castps_si256(_mm256_div_ps(_mm256_castsi256_ps(x), _mm256_castsi256_ps(y)))
+hlslpp_inline n256i _hlslpp256_div_epi32(n256i x, n256i y)
+{
+	return _hlslpp256_set128_epi32
+	(
+		_hlslpp_div_epi32(_hlslpp256_low_epi32(x), _hlslpp256_low_epi32(y)),
+		_hlslpp_div_epi32(_hlslpp256_high_epi32(x), _hlslpp256_high_epi32(y))
+	);
+}
 
 #define _hlslpp256_neg_epi32(x)							_mm256_sign_epi32((x), _mm256_set1_epi32(-1))
 
@@ -1299,7 +1322,121 @@ hlslpp_inline n256i _hlslpp256_or_si128(n256i x, n256i y)
 
 #define _hlslpp_mul_epu32(x, y)					_hlslpp_mul_epi32((x), (y))
 
-#define _hlslpp_div_epu32(x, y)					_hlslpp_div_epi32((x), (y))
+#if defined(__AVX512F__) && defined(__AVX512VL__)
+
+#define _hlslpp_cvtepu32_pd(x)					_mm_cvtepu32_pd((x))
+#define _hlslpp_cvttpd_epu32(x)					_mm_cvttpd_epu32((x))
+
+#else
+
+// Insert each uint into bits [31:0] of a double at 2^52, then subtract 2^52 to recover it exactly
+hlslpp_inline n128d _hlslpp_cvtepu32_pd(n128u x)
+{
+	const n128i exponent = _mm_set1_epi32(0x43300000);
+	const n128d bias = _mm_set1_pd(4503599627370496.0);
+	return _mm_sub_pd(_mm_castsi128_pd(_mm_unpacklo_epi32(x, exponent)), bias);
+}
+
+hlslpp_inline n128u _hlslpp_cvttpd_epu32(n128d x)
+{
+#if defined(__SSE4_1__)
+	// Reverse the truncated range so INT32_MIN maps to UINT32_MAX, including invalid conversions
+	n128d truncated = _mm_round_pd(x, _MM_FROUND_TRUNC);
+	n128d reversed = _mm_sub_pd(_mm_set1_pd(INT32_MAX), truncated);
+	return _mm_xor_si128(_mm_cvttpd_epi32(reversed), _mm_set_epi32(0, 0, INT32_MAX, INT32_MAX));
+#else
+	// Shift the upper half of the unsigned range into [0, 2^31) before truncating
+	const n128d bias = _mm_set1_pd(2147483648.0);
+	n128d high = _mm_cmpge_pd(x, bias);
+	n128i value = _mm_cvttpd_epi32(_mm_sub_pd(x, _mm_and_pd(high, bias)));
+
+	// Pack the two masks into the low lanes, restore bit 31 and map negative results to UINT32_MAX
+	n128i mask = _mm_packs_epi32(_mm_castpd_si128(high), _mm_setzero_si128());
+	n128i invalid = _mm_srai_epi32(value, 31);
+	return _mm_or_si128(value, _mm_or_si128(_mm_slli_epi32(mask, 31), invalid));
+#endif
+}
+
+#endif
+
+#if defined(__AVX512F__) && defined(__AVX512VL__)
+
+#define _hlslpp256_cvtepu32_pd(x)				_mm256_cvtepu32_pd((x))
+#define _hlslpp256_cvtpd_epu32(x)				_mm256_cvtpd_epu32((x))
+#define _hlslpp256_cvttpd_epu32(x)				_mm256_cvttpd_epu32((x))
+
+#elif defined(__AVX__)
+
+hlslpp_inline n256d _hlslpp256_cvtepu32_pd(n128u x)
+{
+	const n256d bias = _mm256_set1_pd(4503599627370496.0);
+#if defined(__AVX2__)
+	n256d biased = _mm256_or_pd(bias, _mm256_castsi256_pd(_mm256_cvtepu32_epi64(x)));
+#else
+	const n128i exponent = _mm_set1_epi32(0x43300000);
+	n256d biased = _mm256_castsi256_pd(_hlslpp256_set128_epi32(_mm_unpacklo_epi32(x, exponent), _mm_unpackhi_epi32(x, exponent)));
+#endif
+	return _mm256_sub_pd(biased, bias);
+}
+
+hlslpp_inline n128u _hlslpp256_cvtpd_epu32(n256d x)
+{
+	// Round using MXCSR before reversing the unsigned range into the signed range
+	n256d rounded = _mm256_round_pd(x, _MM_FROUND_CUR_DIRECTION);
+	n256d reversed = _mm256_sub_pd(_mm256_set1_pd(INT32_MAX), rounded);
+
+	// XOR undoes INT32_MAX - x and maps the invalid conversion result INT32_MIN to UINT32_MAX
+	return _mm_xor_si128(_mm256_cvttpd_epi32(reversed), _mm_set1_epi32(INT32_MAX));
+}
+
+hlslpp_inline n128u _hlslpp256_cvttpd_epu32(n256d x)
+{
+	n256d truncated = _mm256_round_pd(x, _MM_FROUND_TRUNC);
+	n256d reversed = _mm256_sub_pd(_mm256_set1_pd(INT32_MAX), truncated);
+	return _mm_xor_si128(_mm256_cvttpd_epi32(reversed), _mm_set1_epi32(INT32_MAX));
+}
+
+#endif
+
+// Use double division to emulate uint division. Different instruction capabilities make this easier or more convoluted
+// 1) AVX512 expresses this very easily as we convert to double, divide, then convert back
+// 2) AVX cannot trivially convert to/from double to uint, so it uses an extra helper and uses signed integer conversion,
+// exploiting the property that the only way to divide a number to create a number larger than INT32_MAX is a divisor < 1,
+// which is either 1 or 0. If the divisor is y = 1, we return x, if the divisor is 0 we return UINT32_MAX
+// 3) The fallback extracts two doubles, performs two divides, then converts those pairs of doubles back to uint, and finally
+// does the same thing as the previous step
+hlslpp_inline n128u _hlslpp_div_epu32(n128u x, n128u y)
+{
+#if defined(__AVX512F__) && defined(__AVX512VL__)
+	return _mm256_cvttpd_epu32(_mm256_div_pd(_mm256_cvtepu32_pd(x), _mm256_cvtepu32_pd(y)));
+#elif defined(__AVX__)
+	n256d quotient = _mm256_div_pd(_hlslpp256_cvtepu32_pd(x), _hlslpp256_cvtepu32_pd(y));
+
+	// Only division by 0 or x / 1 above INT32_MAX sets the sign bit. Select between UINT32_MAX or x
+	n128 q = _mm_castsi128_ps(_mm256_cvttpd_epi32(quotient));
+	n128u fallback = _mm_or_si128(x, _mm_cmpeq_epi32(y, _mm_setzero_si128()));
+	return _mm_castps_si128(_mm_blendv_ps(q, _mm_castsi128_ps(fallback), q));
+#else
+	const n128i exponent = _mm_set1_epi32(0x43300000);
+	const n128d bias = _mm_set1_pd(4503599627370496.0);
+
+	// Extract doubles in pairs
+	n128d x_low = _hlslpp_cvtepu32_pd(x);
+	n128d x_high = _mm_sub_pd(_mm_castsi128_pd(_mm_unpackhi_epi32(x, exponent)), bias);
+
+	n128d y_low = _hlslpp_cvtepu32_pd(y);
+	n128d y_high = _mm_sub_pd(_mm_castsi128_pd(_mm_unpackhi_epi32(y, exponent)), bias);
+
+	// Divide those pairs
+	n128i div_low = _mm_cvttpd_epi32(_mm_div_pd(x_low, y_low));
+	n128i div_high = _mm_cvttpd_epi32(_mm_div_pd(x_high, y_high));
+
+	// Only division by 0 or x / 1 above INT32_MAX sets the sign bit. Select between UINT32_MAX or x
+	n128u div_by_zero = _mm_cmpeq_epi32(y, _mm_setzero_si128());
+	n128u div_by_one = _mm_and_si128(x, _mm_cmpeq_epi32(y, _mm_set1_epi32(1)));
+	return _mm_or_si128(_mm_unpacklo_epi64(div_low, div_high), _mm_or_si128(div_by_zero, div_by_one));
+#endif
+}
 
 #define _hlslpp_madd_epu32(x, y, z)				_hlslpp_madd_epi32(x, y, z)
 #define _hlslpp_msub_epu32(x, y, z)				_hlslpp_msub_epi32(x, y, z)
@@ -1376,24 +1513,24 @@ hlslpp_inline n128i _hlslpp_min_epu32(n128u x, n128u y)
 hlslpp_inline n128u _hlslpp_cvttps_epu32(n128 x)
 {
 	// Nonnegative floats are ordered by their bits. 0x4effffff is the largest float below 2^31
-	const n128i high = _mm_cmpgt_epi32(_mm_castps_si128(x), _mm_set1_epi32(0x4effffff));
+	n128i high = _mm_cmpgt_epi32(_mm_castps_si128(x), _mm_set1_epi32(0x4effffff));
 
 	// Subtract 2^31 only from the upper half of the uint32 range, then restore bit [31] after truncation
 	const n128 bias = _mm_set1_ps(2147483648.0f);
-	const n128i value = _mm_cvttps_epi32(_mm_sub_ps(x, _mm_and_ps(_mm_castsi128_ps(high), bias)));
-	const n128i high_bit = _mm_slli_epi32(high, 31);
+	n128i value = _mm_cvttps_epi32(_mm_sub_ps(x, _mm_and_ps(_mm_castsi128_ps(high), bias)));
+	n128i high_bit = _mm_slli_epi32(high, 31);
 
 	// A negative intermediate indicates an invalid conversion. Match the AVX-512 result of 0xffffffff
-	const n128i invalid = _mm_srai_epi32(value, 31);
+	n128i invalid = _mm_srai_epi32(value, 31);
 	return _mm_or_si128(_mm_or_si128(value, high_bit), invalid);
 }
 
 hlslpp_inline n128 _hlslpp_cvtepu32_ps(n128u x)
 {
 	// Both 16-bit halves and the scale by 2^16 are exact. Only the final addition rounds
-	const n128 lo = _mm_cvtepi32_ps(_mm_and_si128(x, _mm_set1_epi32(0xffff)));
-	const n128 hi = _mm_cvtepi32_ps(_mm_srli_epi32(x, 16));
-	return _hlslpp_madd_ps(hi, _mm_set1_ps(65536.0f), lo);
+	n128 low = _mm_cvtepi32_ps(_mm_and_si128(x, _mm_set1_epi32(0xffff)));
+	n128 high = _mm_cvtepi32_ps(_mm_srli_epi32(x, 16));
+	return _hlslpp_madd_ps(high, _mm_set1_ps(65536.0f), low);
 }
 
 #endif
@@ -1711,7 +1848,7 @@ hlslpp_inline void _hlslpp_load4_pd(n128d& dst0, n128d& dst1, const double* src)
 #define _hlslpp256_set1_pd(x)					_mm256_set1_pd((x))
 #define _hlslpp256_set_pd(x, y, z, w)			_mm256_set_pd((w), (z), (y), (x))
 #define _hlslpp256_setzero_pd()					_mm256_setzero_pd()
-#define _hlslpp256_set128_pd(lo, hi)			_mm256_insertf128_pd(_mm256_castpd128_pd256(lo), (hi), 0x1)
+#define _hlslpp256_set128_pd(low, high)			_mm256_insertf128_pd(_mm256_castpd128_pd256(low), (high), 0x1)
 
 #define _hlslpp256_add_pd(x, y)					_mm256_add_pd((x), (y))
 #define _hlslpp256_sub_pd(x, y)					_mm256_sub_pd((x), (y))
