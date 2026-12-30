@@ -580,32 +580,34 @@ HLSLPP_WARNING_POTENTIAL_DIVIDE_BY_0_END
 		return vector_int4((int32_t)(v.x), (int32_t)(v.y), (int32_t)(v.z), (int32_t)(v.w));
 	}
 
-	hlslpp_inline vector_int4 _hlslpp_sll_epi32(const vector_int4& v1, const vector_int4& v2)
-	{
-		return vector_int4(v1.x << v2.x, v1.y << v2.x, v1.z << v2.x, v1.w << v2.x);
-	}
-
 	hlslpp_inline vector_int4 _hlslpp_slli_epi32(const vector_int4& v, const int32_t i)
 	{
-		return vector_int4(v.x << i, v.y << i, v.z << i, v.w << i);
-	}
-
-	hlslpp_inline vector_int4 _hlslpp_srl_epi32(const vector_int4& v1, const vector_int4& v2)
-	{
-		return vector_int4(v1.x >> v2.x, v1.y >> v2.x, v1.z >> v2.x, v1.w >> v2.x);
+		return vector_int4(int32_t((uint32_t)v.x << (uint32_t)i), int32_t((uint32_t)v.y << (uint32_t)i), int32_t((uint32_t)v.z << (uint32_t)i), int32_t((uint32_t)v.w << (uint32_t)i));
 	}
 
 	hlslpp_inline vector_int4 _hlslpp_srli_epi32(const vector_int4& v, const int32_t i)
+	{
+		return vector_int4(int32_t((uint32_t)v.x >> (uint32_t)i), int32_t((uint32_t)v.y >> (uint32_t)i), int32_t((uint32_t)v.z >> (uint32_t)i), int32_t((uint32_t)v.w >> (uint32_t)i));
+	}
+
+	// Arithmetic right shift does sign extension
+	hlslpp_inline vector_int4 _hlslpp_srai_epi32(const vector_int4& v, const int32_t i)
 	{
 		return vector_int4(v.x >> i, v.y >> i, v.z >> i, v.w >> i);
 	}
 
 	hlslpp_inline vector_int4 _hlslpp_sllv_epi32(const vector_int4& v1, const vector_int4& v2)
 	{
-		return vector_int4(v1.x << v2.x, v1.y << v2.y, v1.z << v2.z, v1.w << v2.w);
+		return vector_int4(int32_t((uint32_t)v1.x << (uint32_t)v2.x), int32_t((uint32_t)v1.y << (uint32_t)v2.y), int32_t((uint32_t)v1.z << (uint32_t)v2.z), int32_t((uint32_t)v1.w << (uint32_t)v2.w));
 	}
 
 	hlslpp_inline vector_int4 _hlslpp_srlv_epi32(const vector_int4& v1, const vector_int4& v2)
+	{
+		return vector_int4(int32_t((uint32_t)v1.x >> (uint32_t)v2.x), int32_t((uint32_t)v1.y >> (uint32_t)v2.y), int32_t((uint32_t)v1.z >> (uint32_t)v2.z), (int32_t)((uint32_t)v1.w >> (uint32_t)v2.w));
+	}
+
+	// Arithmetic right shift does sign extension
+	hlslpp_inline vector_int4 _hlslpp_srav_epi32(const vector_int4& v1, const vector_int4& v2)
 	{
 		return vector_int4(v1.x >> v2.x, v1.y >> v2.y, v1.z >> v2.z, v1.w >> v2.w);
 	}

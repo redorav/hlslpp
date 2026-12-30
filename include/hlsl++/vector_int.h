@@ -309,19 +309,22 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 
 	// Bitwise
 
-	hlslpp_inline_nodiscard int1 operator >> (const int1& i1, const int1& i2) { return int1(_hlslpp_srlv_epi32(i1.vec, i2.vec)); }
-	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, const int2& i2) { return int2(_hlslpp_srlv_epi32(i1.vec, i2.vec)); }
-	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, const int3& i2) { return int3(_hlslpp_srlv_epi32(i1.vec, i2.vec)); }
-	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, const int4& i2) { return int4(_hlslpp_srlv_epi32(i1.vec, i2.vec)); }
+	hlslpp_inline_nodiscard int1 operator >> (const int1& i1, const int1& i2) { return int1(_hlslpp_srav_epi32(i1.vec, i2.vec)); }
+	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, const int2& i2) { return int2(_hlslpp_srav_epi32(i1.vec, i2.vec)); }
+	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, const int3& i2) { return int3(_hlslpp_srav_epi32(i1.vec, i2.vec)); }
+	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, const int4& i2) { return int4(_hlslpp_srav_epi32(i1.vec, i2.vec)); }
 
-	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, const int1& i2) { return int2(_hlslpp_srlv_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
-	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, const int1& i2) { return int3(_hlslpp_srlv_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
-	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, const int1& i2) { return int4(_hlslpp_srlv_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
+	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, const int1& i2) { return int2(_hlslpp_srav_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
+	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, const int1& i2) { return int3(_hlslpp_srav_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
+	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, const int1& i2) { return int4(_hlslpp_srav_epi32(i1.vec, _hlslpp_perm_xxxx_epi32(i2.vec))); }
 
-	hlslpp_inline_nodiscard int1 operator >> (const int1& i1, uint i2) { return int1(_hlslpp_srli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, uint i2) { return int2(_hlslpp_srli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, uint i2) { return int3(_hlslpp_srli_epi32(i1.vec, i2)); }
-	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, uint i2) { return int4(_hlslpp_srli_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int1 operator >> (const int1& i1, uint i2) { return int1(_hlslpp_srai_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int2 operator >> (const int2& i1, uint i2) { return int2(_hlslpp_srai_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int3 operator >> (const int3& i1, uint i2) { return int3(_hlslpp_srai_epi32(i1.vec, i2)); }
+	hlslpp_inline_nodiscard int4 operator >> (const int4& i1, uint i2) { return int4(_hlslpp_srai_epi32(i1.vec, i2)); }
+
+	// Prefer the vector overload over the built-in shift when the count is an integer literal
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, int1) operator >> (const int1& i1, T i2) { return i1 >> uint(i2); }
 
 	hlslpp_inline_nodiscard int1 operator << (const int1& i1, const int1& i2) { return int1(_hlslpp_sllv_epi32(i1.vec, i2.vec)); }
 	hlslpp_inline_nodiscard int2 operator << (const int2& i1, const int2& i2) { return int2(_hlslpp_sllv_epi32(i1.vec, i2.vec)); }
@@ -374,10 +377,28 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	hlslpp_inline int3& operator >>= (int3& i1, const int3& i2) { i1 = i1 >> i2; return i1; }
 	hlslpp_inline int4& operator >>= (int4& i1, const int4& i2) { i1 = i1 >> i2; return i1; }
 
+	hlslpp_inline int2& operator >>= (int2& i1, const int1& i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline int3& operator >>= (int3& i1, const int1& i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline int4& operator >>= (int4& i1, const int1& i2) { i1 = i1 >> i2; return i1; }
+
+	hlslpp_inline int1& operator >>= (int1& i1, uint i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline int2& operator >>= (int2& i1, uint i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline int3& operator >>= (int3& i1, uint i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline int4& operator >>= (int4& i1, uint i2) { i1 = i1 >> i2; return i1; }
+
 	hlslpp_inline int1& operator <<= (int1& i1, const int1& i2) { i1 = i1 << i2; return i1; }
 	hlslpp_inline int2& operator <<= (int2& i1, const int2& i2) { i1 = i1 << i2; return i1; }
 	hlslpp_inline int3& operator <<= (int3& i1, const int3& i2) { i1 = i1 << i2; return i1; }
 	hlslpp_inline int4& operator <<= (int4& i1, const int4& i2) { i1 = i1 << i2; return i1; }
+
+	hlslpp_inline int2& operator <<= (int2& i1, const int1& i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline int3& operator <<= (int3& i1, const int1& i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline int4& operator <<= (int4& i1, const int1& i2) { i1 = i1 << i2; return i1; }
+
+	hlslpp_inline int1& operator <<= (int1& i1, uint i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline int2& operator <<= (int2& i1, uint i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline int3& operator <<= (int3& i1, uint i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline int4& operator <<= (int4& i1, uint i2) { i1 = i1 << i2; return i1; }
 
 	hlslpp_inline int1& operator &= (int1& i1, const int1& i2) { i1 = i1 & i2; return i1; }
 	hlslpp_inline int2& operator &= (int2& i1, const int2& i2) { i1 = i1 & i2; return i1; }

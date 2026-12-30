@@ -411,10 +411,16 @@ hlslpp_inline n128i _hlslpp_abs_epi32(n128i x)
 #define _hlslpp_cvtepi32_ps(x)					__vcsxwfp((x), 0)
 
 #define _hlslpp_slli_epi32(x, y)				__vslw((x), __vset1(y))
-#define _hlslpp_srli_epi32(x, y)				__vsraw((x), __vset1(y))
+#define _hlslpp_srli_epi32(x, y)				__vsrw((x), __vset1(y))
+
+// Arithmetic right shift does sign extension
+#define _hlslpp_srai_epi32(x, y)				__vsraw((x), __vset1(y))
 
 #define _hlslpp_sllv_epi32(x, y)				__vslw((x), (y))
-#define _hlslpp_srlv_epi32(x, y)				__vsraw((x), (y))
+#define _hlslpp_srlv_epi32(x, y)				__vsrw((x), (y))
+
+// Arithmetic right shift does sign extension
+#define _hlslpp_srav_epi32(x, y)				__vsraw((x), (y))
 
 #define _hlslpp_any1_epi32(x)					_hlslpp_any1_ps(x)
 #define _hlslpp_any2_epi32(x)					_hlslpp_any2_ps(x)

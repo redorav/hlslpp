@@ -464,6 +464,11 @@ void RunUnitTestsVectorDouble()
 		double1 dvdot4_b = dot(dvfoo4.rrgb, dvbar4); hlslpp_unit_unused(dvdot4_b);
 		double1 dvdot4_c = dot(dvfoo4.rrgg, dvbar4); hlslpp_unit_unused(dvdot4_c);
 
+		hlslpp_check(eq(normalize(double1(2.5)), 1.0));
+		hlslpp_check(eq(normalize(double1(-2.5)), -1.0));
+		hlslpp_check(eq(normalize(double1(0.0)), 1.0));
+		hlslpp_check(eq(normalize(double1(-0.0)), -1.0));
+
 		double1 dvnormalize1 = normalize(dvfoo1); hlslpp_check(eq(length(dvnormalize1), 1.0, 0.000001));
 		double2 dvnormalize2 = normalize(dvfoo2); hlslpp_check(eq(length(dvnormalize2), 1.0, 0.000001));
 		double3 dvnormalize3 = normalize(dvfoo3); hlslpp_check(eq(length(dvnormalize3), 1.0, 0.000001));

@@ -870,8 +870,8 @@ void RunUnitTestsVectorFloat()
 	float3 vradians3 = radians(vfoo3); hlslpp_unit_unused(vradians3);
 	float4 vradians4 = radians(vfoo4); hlslpp_unit_unused(vradians4);
 
-	float1 vradians_swiz_1 = radians(vfoo1.r);	  hlslpp_unit_unused(vradians_swiz_1);
-	float2 vradians_swiz_2 = radians(vfoo2.rg);	  hlslpp_unit_unused(vradians_swiz_2);
+	float1 vradians_swiz_1 = radians(vfoo1.r);    hlslpp_unit_unused(vradians_swiz_1);
+	float2 vradians_swiz_2 = radians(vfoo2.rg);   hlslpp_unit_unused(vradians_swiz_2);
 	float3 vradians_swiz_3 = radians(vfoo3.bgr);  hlslpp_unit_unused(vradians_swiz_3);
 	float4 vradians_swiz_4 = radians(vfoo4.yyxw); hlslpp_unit_unused(vradians_swiz_4);
 

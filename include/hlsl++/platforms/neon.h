@@ -620,13 +620,20 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 #define _hlslpp_cvttps_epi32(x)					vcvtq_s32_f32((x))
 #define _hlslpp_cvtepi32_ps(x)					vcvtq_f32_s32((x))
 
+// Shift left/right by an immediate while shifting in zeroes
 // We cannot use vshlq_n_s32 here because this requires an actual compile time constant
-#define _hlslpp_slli_epi32(x, y)				vshlq_s32((x), vmovq_n_s32((int)y))
-#define _hlslpp_srli_epi32(x, y)				vshlq_s32((x), vmovq_n_s32(-(int)y))
+#define _hlslpp_slli_epi32(x, y)				vshlq_s32((x), vmovq_n_s32((int32_t)y))
+#define _hlslpp_srli_epi32(x, y)				vshlq_u32((x), vmovq_n_s32(-(int32_t)y))
+
+// Arithmetic right shift does sign extension
+#define _hlslpp_srai_epi32(x, y)				vshlq_s32((x), vmovq_n_s32(-(int32_t)y))
 
 // From the documentation of vshlq_s32: Vector shift left: Vr[i] := Va[i] << Vb[i] (negative values shift right)
 #define _hlslpp_sllv_epi32(x, y)				vshlq_s32((x), (y))
-#define _hlslpp_srlv_epi32(x, y)				vshlq_s32((x), _hlslpp_neg_epi32((y)))
+#define _hlslpp_srlv_epi32(x, y)				vshlq_u32((x), _hlslpp_neg_epi32((y)))
+
+// Arithmetic right shift does sign extension
+#define _hlslpp_srav_epi32(x, y)				vshlq_s32((x), _hlslpp_neg_epi32((y)))
 
 hlslpp_inline bool _hlslpp_any1_epi32(n128i x)
 {

@@ -322,6 +322,9 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	hlslpp_inline_nodiscard uint3 operator >> (const uint3& i1, uint i2) { return uint3(_hlslpp_srli_epu32(i1.vec, i2)); }
 	hlslpp_inline_nodiscard uint4 operator >> (const uint4& i1, uint i2) { return uint4(_hlslpp_srli_epu32(i1.vec, i2)); }
 
+	// Prefer the vector overload over the built-in shift when the count is an integer literal
+	template<typename T> hlslpp_inline_nodiscard hlslpp_enable_if_return(T, uint1) operator >> (const uint1& i1, T i2) { return i1 >> uint(i2); }
+
 	hlslpp_inline_nodiscard uint1 operator << (const uint1& i1, const uint1& i2) { return uint1(_hlslpp_sllv_epu32(i1.vec, i2.vec)); }
 	hlslpp_inline_nodiscard uint2 operator << (const uint2& i1, const uint2& i2) { return uint2(_hlslpp_sllv_epu32(i1.vec, i2.vec)); }
 	hlslpp_inline_nodiscard uint3 operator << (const uint3& i1, const uint3& i2) { return uint3(_hlslpp_sllv_epu32(i1.vec, i2.vec)); }
@@ -373,10 +376,28 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 	hlslpp_inline uint3& operator >>= (uint3& i1, const uint3& i2) { i1 = i1 >> i2; return i1; }
 	hlslpp_inline uint4& operator >>= (uint4& i1, const uint4& i2) { i1 = i1 >> i2; return i1; }
 
+	hlslpp_inline uint2& operator >>= (uint2& i1, const uint1& i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline uint3& operator >>= (uint3& i1, const uint1& i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline uint4& operator >>= (uint4& i1, const uint1& i2) { i1 = i1 >> i2; return i1; }
+
+	hlslpp_inline uint1& operator >>= (uint1& i1, uint i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline uint2& operator >>= (uint2& i1, uint i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline uint3& operator >>= (uint3& i1, uint i2) { i1 = i1 >> i2; return i1; }
+	hlslpp_inline uint4& operator >>= (uint4& i1, uint i2) { i1 = i1 >> i2; return i1; }
+
 	hlslpp_inline uint1& operator <<= (uint1& i1, const uint1& i2) { i1 = i1 << i2; return i1; }
 	hlslpp_inline uint2& operator <<= (uint2& i1, const uint2& i2) { i1 = i1 << i2; return i1; }
 	hlslpp_inline uint3& operator <<= (uint3& i1, const uint3& i2) { i1 = i1 << i2; return i1; }
 	hlslpp_inline uint4& operator <<= (uint4& i1, const uint4& i2) { i1 = i1 << i2; return i1; }
+
+	hlslpp_inline uint2& operator <<= (uint2& i1, const uint1& i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline uint3& operator <<= (uint3& i1, const uint1& i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline uint4& operator <<= (uint4& i1, const uint1& i2) { i1 = i1 << i2; return i1; }
+
+	hlslpp_inline uint1& operator <<= (uint1& i1, uint i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline uint2& operator <<= (uint2& i1, uint i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline uint3& operator <<= (uint3& i1, uint i2) { i1 = i1 << i2; return i1; }
+	hlslpp_inline uint4& operator <<= (uint4& i1, uint i2) { i1 = i1 << i2; return i1; }
 
 	hlslpp_inline uint1& operator &= (uint1& i1, const uint1& i2) { i1 = i1 & i2; return i1; }
 	hlslpp_inline uint2& operator &= (uint2& i1, const uint2& i2) { i1 = i1 & i2; return i1; }
