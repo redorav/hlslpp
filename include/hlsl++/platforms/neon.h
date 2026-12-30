@@ -399,7 +399,7 @@ hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)
 // The input mask follows the format for SSE
 #define _hlslpp_blend_ps(x, y, mask)			vbslq_f32(vmov4q_n_u32(((mask) & 1) * 0xffffffff, (((mask) >> 1) & 1) * 0xffffffff, (((mask) >> 2) & 1) * 0xffffffff, (((mask) >> 3) & 1) * 0xffffffff), (y), (x))
 
-#define _hlslpp_trunc_ps(x)						vcvtq_f32_s32(vcvtq_s32_f32(x))
+#define _hlslpp_trunc_ps(x)						vrndq_f32((x))
 #define _hlslpp_floor_ps(x)						vrndmq_f32((x))
 #define _hlslpp_ceil_ps(x)						vrndpq_f32((x))
 #define _hlslpp_round_ps(x)						vrndnq_f32((x))
@@ -411,7 +411,7 @@ hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)
 
 // http://codesuppository.blogspot.co.uk/2015/02/sse2neonh-porting-guide-and-header-file.html
 #define _hlslpp_and_ps(x, y)					vandq_f32((x), (y))
-#define _hlslpp_andnot_ps(x, y)					vbicq_f32((y), (x))
+#define _hlslpp_andnot_ps(x, y)					vbicq_f32((x), (y))
 #define _hlslpp_not_ps(x)						vmvnq_f32((x))
 #define _hlslpp_or_ps(x, y)						vorrq_f32((x), (y))
 #define _hlslpp_xor_ps(x, y)					veorq_f32((x), (y))
@@ -914,7 +914,7 @@ hlslpp_inline float64x2_t vrsqrtq_f64(float64x2_t x)
 #define _hlslpp_max_pd(x, y)					vmaxq_f64((x), (y))
 #define _hlslpp_min_pd(x, y)					vminq_f64((x), (y))
 
-#define _hlslpp_trunc_pd(x)						vcvtq_f64_s64(vcvtq_s64_f64(x))
+#define _hlslpp_trunc_pd(x)						vrndq_f64((x))
 #define _hlslpp_floor_pd(x)						vrndmq_f64((x))
 #define _hlslpp_ceil_pd(x)						vrndpq_f64((x))
 #define _hlslpp_round_pd(x)						vrndq_f64((x))

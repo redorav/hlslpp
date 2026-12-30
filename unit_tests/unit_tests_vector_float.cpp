@@ -1040,6 +1040,9 @@ void RunUnitTestsVectorFloat()
 	
 	vtrunc_swiz_4++;
 
+	// Magnitudes that do not fit in a 32-bit integer
+	hlslpp_check(eq(trunc(float4(3000000000.0f, -3000000000.0f, 5000000000.0f, -2.5f)), 3000000000.0f, -3000000000.0f, 5000000000.0f, -2.0f));
+
 	hlslpp_unit::EndTest();
 
 	hlslpp_unit::BeginTest("Float Reflection");
