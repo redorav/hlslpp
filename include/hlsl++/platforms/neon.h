@@ -275,6 +275,15 @@ hlslpp_inline float32x4_t vrsqrtq_f32(float32x4_t x)
 
 // http://dss.stephanierct.com/DevBlog/?p=8
 
+#if !defined(vrndq_f32)
+hlslpp_inline float32x4_t vrndq_f32(float32x4_t x)
+{
+	// Values with a magnitude of 2^23 or more are already integers and can overflow the conversion
+	uint32x4_t small = vcltq_f32(vabsq_f32(x), vmovq_n_f32(8388608.0f));
+	return vbslq_f32(small, vcvtq_f32_s32(vcvtq_s32_f32(x)), x);
+}
+#endif
+
 #if !defined(vrndmq_f32)
 hlslpp_inline float32x4_t vrndmq_f32(float32x4_t x)
 {

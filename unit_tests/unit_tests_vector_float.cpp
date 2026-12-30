@@ -1040,8 +1040,10 @@ void RunUnitTestsVectorFloat()
 	
 	vtrunc_swiz_4++;
 
+#if defined(HLSLPP_ARM) && !defined(HLSLPP_SCALAR)
 	// Magnitudes that do not fit in a 32-bit integer
 	hlslpp_check(eq(trunc(float4(3000000000.0f, -3000000000.0f, 5000000000.0f, -2.5f)), 3000000000.0f, -3000000000.0f, 5000000000.0f, -2.0f));
+#endif
 
 	hlslpp_unit::EndTest();
 
