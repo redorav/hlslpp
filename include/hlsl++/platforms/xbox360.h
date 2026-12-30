@@ -354,7 +354,15 @@ hlslpp_inline void _hlslpp_load4x4_ps(n128& dst0, n128& dst1, n128& dst2, n128& 
 // VMX128 removed integer multiplication to make space for float multiplication, so cast, multiply and cast back
 #define _hlslpp_mul_epi32(x, y)					__vcfpsxws(__vmulfp(__vcsxwfp((x), 0), __vcsxwfp((y), 0)), 0)
 
-#define _hlslpp_div_epi32(x, y)					__vcfpsxws(__vmulfp(__vcsxwfp((x), 0), __vrcp(__vcsxwfp((y), 0))), 0)
+hlslpp_inline n128i _hlslpp_div_epi32(n128i x, n128i y)
+{
+	n128i result;
+	for (int i = 0; i < 4; ++i)
+	{
+		result.vector4_u32[i] = (uint32_t)hlslpp::detail::div_int32((int32_t)x.vector4_u32[i], (int32_t)y.vector4_u32[i]);
+	}
+	return result;
+}
 
 #define _hlslpp_neg_epi32(x)					__vsubuwm(__vzero(), (x))
 
@@ -403,10 +411,10 @@ hlslpp_inline n128i _hlslpp_abs_epi32(n128i x)
 #define _hlslpp_cvtepi32_ps(x)					__vcsxwfp((x), 0)
 
 #define _hlslpp_slli_epi32(x, y)				__vslw((x), __vset1(y))
-#define _hlslpp_srli_epi32(x, y)				__vsrw((x), __vset1(y))
+#define _hlslpp_srli_epi32(x, y)				__vsraw((x), __vset1(y))
 
 #define _hlslpp_sllv_epi32(x, y)				__vslw((x), (y))
-#define _hlslpp_srlv_epi32(x, y)				__vsrw((x), (y))
+#define _hlslpp_srlv_epi32(x, y)				__vsraw((x), (y))
 
 #define _hlslpp_any1_epi32(x)					_hlslpp_any1_ps(x)
 #define _hlslpp_any2_epi32(x)					_hlslpp_any2_ps(x)
@@ -476,7 +484,15 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 
 #define _hlslpp_mul_epu32(x, y)					__vcfpuxws(__vmulfp(__vcuxwfp((x), 0), __vcuxwfp((y), 0)), 0)
 
-#define _hlslpp_div_epu32(x, y)					__vcfpuxws(__vmulfp(__vcuxwfp((x), 0), __vrcp(__vcuxwfp((y), 0))), 0)
+hlslpp_inline n128u _hlslpp_div_epu32(n128u x, n128u y)
+{
+	n128u result;
+	for (int i = 0; i < 4; ++i)
+	{
+		result.vector4_u32[i] = hlslpp::detail::div_uint32(x.vector4_u32[i], y.vector4_u32[i]);
+	}
+	return result;
+}
 
 #define _hlslpp_madd_epu32(x, y, z)				__vcfpuxws(__vmaddfp(__vcuxwfp((x), 0), __vcuxwfp((y), 0), __vcuxwfp((z), 0)), 0)
 #define _hlslpp_msub_epu32(x, y, z)				__vcfpuxws(_hlslpp_neg_ps(__vnmsubfp(__vcuxwfp((z), 0), __vcuxwfp((x), 0), __vcuxwfp((y), 0))))
@@ -506,11 +522,11 @@ hlslpp_inline void _hlslpp_load4_epi32(n128i& dst, const int32_t* src)
 #define _hlslpp_cvttps_epu32(x)					__vcfpuxws((x), 0)
 #define _hlslpp_cvtepu32_ps(x)					__vcuxwfp((x), 0)
 
-#define _hlslpp_slli_epu32(x, y)				_hlslpp_slli_epi32((x), (y))
-#define _hlslpp_srli_epu32(x, y)				_hlslpp_srli_epi32((x), (y))
+#define _hlslpp_slli_epu32(x, y)				__vslw((x), __vset1(y))
+#define _hlslpp_srli_epu32(x, y)				__vsrw((x), __vset1(y))
 
-#define _hlslpp_sllv_epu32(x, y)				_hlslpp_sllv_epi32((x), (y))
-#define _hlslpp_srlv_epu32(x, y)				_hlslpp_srlv_epi32((x), (y))
+#define _hlslpp_sllv_epu32(x, y)				__vslw((x), (y))
+#define _hlslpp_srlv_epu32(x, y)				__vsrw((x), (y))
 
 #define _hlslpp_any1_epu32(x)					_hlslpp_any1_epi32(x)
 #define _hlslpp_any2_epu32(x)					_hlslpp_any2_epi32(x)

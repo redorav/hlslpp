@@ -341,14 +341,47 @@ hlslpp_inline float32x4_t vdivq_f32(float32x4_t x, float32x4_t y)
 
 #endif
 
-inline int32x4_t vdivq_s32(int32x4_t x, int32x4_t y)
+hlslpp_inline int32x4_t vdivq_s32(int32x4_t x, int32x4_t y)
 {
-	return vcvtq_s32_f32(vdivq_f32(vcvtq_f32_s32(x), vcvtq_f32_s32(y)));
+#if defined(HLSLPP_ARM64)
+	uint32x4_t div_by_zero = vceqq_s32(y, vdupq_n_s32(0));
+	int32x4_t b = vsubq_s32(y, vreinterpretq_s32_u32(div_by_zero));
+	float64x2_t div_low = vdivq_f64(vcvtq_f64_s64(vmovl_s32(vget_low_s32(x))), vcvtq_f64_s64(vmovl_s32(vget_low_s32(b))));
+	float64x2_t div_high = vdivq_f64(vcvtq_f64_s64(vmovl_s32(vget_high_s32(x))), vcvtq_f64_s64(vmovl_s32(vget_high_s32(b))));
+
+	// Saturating narrowing maps INT32_MIN / -1 to INT32_MAX
+	int32x4_t q = vcombine_s32(vqmovn_s64(vcvtq_s64_f64(div_low)), vqmovn_s64(vcvtq_s64_f64(div_high)));
+	int32x4_t limit = veorq_s32(vshrq_n_s32(x, 31), vdupq_n_s32(INT32_MAX));
+	return vbslq_s32(div_by_zero, limit, q);
+#else
+	return vmov4q_n_s32
+	(
+		hlslpp::detail::div_int32(vgetq_lane_s32(x, 0), vgetq_lane_s32(y, 0)),
+		hlslpp::detail::div_int32(vgetq_lane_s32(x, 1), vgetq_lane_s32(y, 1)),
+		hlslpp::detail::div_int32(vgetq_lane_s32(x, 2), vgetq_lane_s32(y, 2)),
+		hlslpp::detail::div_int32(vgetq_lane_s32(x, 3), vgetq_lane_s32(y, 3))
+	);
+#endif
 }
 
 hlslpp_inline uint32x4_t vdivq_u32(uint32x4_t x, uint32x4_t y)
 {
-	return vcvtq_u32_f32(vdivq_f32(vcvtq_f32_u32(x), vcvtq_f32_u32(y)));
+#if defined(HLSLPP_ARM64)
+	uint32x4_t div_by_zero = vceqq_u32(y, vdupq_n_u32(0));
+	uint32x4_t b = vsubq_u32(y, div_by_zero);
+	float64x2_t div_low = vdivq_f64(vcvtq_f64_u64(vmovl_u32(vget_low_u32(x))), vcvtq_f64_u64(vmovl_u32(vget_low_u32(b))));
+	float64x2_t div_high = vdivq_f64(vcvtq_f64_u64(vmovl_u32(vget_high_u32(x))), vcvtq_f64_u64(vmovl_u32(vget_high_u32(b))));
+	uint32x4_t q = vcombine_u32(vmovn_u64(vcvtq_u64_f64(div_low)), vmovn_u64(vcvtq_u64_f64(div_high)));
+	return vorrq_u32(div_by_zero, q);
+#else
+	return vmov4q_n_u32
+	(
+		hlslpp::detail::div_uint32(vgetq_lane_u32(x, 0), vgetq_lane_u32(y, 0)),
+		hlslpp::detail::div_uint32(vgetq_lane_u32(x, 1), vgetq_lane_u32(y, 1)),
+		hlslpp::detail::div_uint32(vgetq_lane_u32(x, 2), vgetq_lane_u32(y, 2)),
+		hlslpp::detail::div_uint32(vgetq_lane_u32(x, 3), vgetq_lane_u32(y, 3))
+	);
+#endif
 }
 
 hlslpp_inline float32x4_t vrcpq_f32(float32x4_t x)

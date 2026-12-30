@@ -345,6 +345,28 @@ void RunUnitTestsVectorInt()
 	}
 	hlslpp_unit::EndTest();
 
+	hlslpp_unit::BeginTest("Integer Division Limits and Precision");
+	{
+		hlslpp_check(eq(int1(0) / 0, INT32_MAX));
+		hlslpp_check(eq(int4(1, -1, 0, INT32_MIN) / int4(0, 0, 0, -1), INT32_MAX, INT32_MIN, INT32_MAX, INT32_MAX));
+		hlslpp_check(eq(int4(INT32_MIN, INT32_MAX, 16777219, -16777219) / int4(1, 3, 2, 2), INT32_MIN, 715827882, 8388609, -8388609));
+		hlslpp_check(eq(int3(INT32_MIN, -7, -7) / int3(0, 2, -2), INT32_MIN, -3, 3));
+
+		int2 signed_dividend(INT32_MAX, INT32_MIN);
+		signed_dividend /= int2(0, INT32_MIN);
+		hlslpp_check(eq(signed_dividend, INT32_MAX, 1));
+
+		hlslpp_check(eq(uint1(0u) / 0u, UINT32_MAX));
+		hlslpp_check(eq(uint4(0u, 1u, 0x80000000u, UINT32_MAX) / 0u, UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX));
+		hlslpp_check(eq(uint4(UINT32_MAX, UINT32_MAX, 0x80000000u, 16777219u) / uint4(1u, 2u, 2u, 2u), UINT32_MAX, 0x7fffffffu, 0x40000000u, 8388609u));
+		hlslpp_check(eq(uint4(0x80000001u, 0xabcdef01u, UINT32_MAX, 0x80000000u) / uint4(1u, 1u, UINT32_MAX, 0x80000001u), 0x80000001u, 0xabcdef01u, 1u, 0u));
+
+		uint4 unsigned_dividend(UINT32_MAX, 1u, UINT32_MAX, 0x80000000u);
+		unsigned_dividend /= uint4(3u, 0u, 0x80000000u, UINT32_MAX);
+		hlslpp_check(eq(unsigned_dividend, 1431655765u, UINT32_MAX, 1u, 0u));
+	}
+	hlslpp_unit::EndTest();
+
 	hlslpp_unit::BeginTest("Integer Comparison");
 	{
 		// Equality
