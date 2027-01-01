@@ -674,25 +674,25 @@ hlslpp_module_export namespace hlslpp
 	hlslpp_inline float3& operator %= (float3& f1, const float3& f2) { f1 = f1 % f2; return f1; }
 	hlslpp_inline float4& operator %= (float4& f1, const float4& f2) { f1 = f1 % f2; return f1; }
 
-	hlslpp_inline float2& operator += (float2& f1, const float1& f2) { f1 = f1 + float2(f2.vec); return f1; }
-	hlslpp_inline float3& operator += (float3& f1, const float1& f2) { f1 = f1 + float3(f2.vec); return f1; }
-	hlslpp_inline float4& operator += (float4& f1, const float1& f2) { f1 = f1 + float4(f2.vec); return f1; }
+	hlslpp_inline float2& operator += (float2& f1, const float1& f2) { f1 = f1 + f2; return f1; }
+	hlslpp_inline float3& operator += (float3& f1, const float1& f2) { f1 = f1 + f2; return f1; }
+	hlslpp_inline float4& operator += (float4& f1, const float1& f2) { f1 = f1 + f2; return f1; }
 
-	hlslpp_inline float2& operator -= (float2& f1, const float1& f2) { f1 = f1 - float2(f2.vec); return f1; }
-	hlslpp_inline float3& operator -= (float3& f1, const float1& f2) { f1 = f1 - float3(f2.vec); return f1; }
-	hlslpp_inline float4& operator -= (float4& f1, const float1& f2) { f1 = f1 - float4(f2.vec); return f1; }
+	hlslpp_inline float2& operator -= (float2& f1, const float1& f2) { f1 = f1 - f2; return f1; }
+	hlslpp_inline float3& operator -= (float3& f1, const float1& f2) { f1 = f1 - f2; return f1; }
+	hlslpp_inline float4& operator -= (float4& f1, const float1& f2) { f1 = f1 - f2; return f1; }
 
-	hlslpp_inline float2& operator *= (float2& f1, const float1& f2) { f1 = f1 * float2(f2.vec); return f1; }
-	hlslpp_inline float3& operator *= (float3& f1, const float1& f2) { f1 = f1 * float3(f2.vec); return f1; }
-	hlslpp_inline float4& operator *= (float4& f1, const float1& f2) { f1 = f1 * float4(f2.vec); return f1; }
+	hlslpp_inline float2& operator *= (float2& f1, const float1& f2) { f1 = f1 * f2; return f1; }
+	hlslpp_inline float3& operator *= (float3& f1, const float1& f2) { f1 = f1 * f2; return f1; }
+	hlslpp_inline float4& operator *= (float4& f1, const float1& f2) { f1 = f1 * f2; return f1; }
 
-	hlslpp_inline float2& operator /= (float2& f1, const float1& f2) { f1 = f1 / float2(f2.vec); return f1; }
-	hlslpp_inline float3& operator /= (float3& f1, const float1& f2) { f1 = f1 / float3(f2.vec); return f1; }
-	hlslpp_inline float4& operator /= (float4& f1, const float1& f2) { f1 = f1 / float4(f2.vec); return f1; }
+	hlslpp_inline float2& operator /= (float2& f1, const float1& f2) { f1 = f1 / f2; return f1; }
+	hlslpp_inline float3& operator /= (float3& f1, const float1& f2) { f1 = f1 / f2; return f1; }
+	hlslpp_inline float4& operator /= (float4& f1, const float1& f2) { f1 = f1 / f2; return f1; }
 
-	hlslpp_inline float2& operator %= (float2& f1, const float1& f2) { f1 = f1 % float2(f2.vec); return f1; }
-	hlslpp_inline float3& operator %= (float3& f1, const float1& f2) { f1 = f1 % float3(f2.vec); return f1; }
-	hlslpp_inline float4& operator %= (float4& f1, const float1& f2) { f1 = f1 % float4(f2.vec); return f1; }
+	hlslpp_inline float2& operator %= (float2& f1, const float1& f2) { f1 = f1 % f2; return f1; }
+	hlslpp_inline float3& operator %= (float3& f1, const float1& f2) { f1 = f1 % f2; return f1; }
+	hlslpp_inline float4& operator %= (float4& f1, const float1& f2) { f1 = f1 % f2; return f1; }
 
 HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_BEGIN
 
