@@ -204,7 +204,7 @@ hlslpp_inline __m128 _hlslpp_ceil_ps(__m128 x)
 hlslpp_inline __m128 _hlslpp_round_ps(__m128 x)
 {
 	__m128 near_2    = _mm_set_ps1(1.99999988f);
-	__m128 trnc      = _mm_cvtepi32_ps(_mm_cvttps_epi32(x)); // Truncate 
+	__m128 trnc      = _hlslpp_trunc_ps(x); // Truncate
 	__m128 frac      = _mm_sub_ps(x, trnc);                  // Get fractional part
 	__m128 frac2     = _mm_mul_ps(frac, near_2);             // Fractional part by near 2
 	__m128 frac2trnc = _mm_cvtepi32_ps(_mm_cvttps_epi32(frac2));

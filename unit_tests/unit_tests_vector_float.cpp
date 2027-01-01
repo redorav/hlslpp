@@ -918,6 +918,9 @@ void RunUnitTestsVectorFloat()
 	float4 vround4_edge_a = round(float4(-2.5f, -1.1f, 1.1f, 2.5f)); hlslpp_check(eq(vround4_edge_a, -2.0f, -1.0f, 1.0f, 2.0f));
 	float4 vround4_edge_b = round(float4(-2.5001f, -3.5001f, 3.5001f, 2.5001f)); hlslpp_check(eq(vround4_edge_b, -3.0f, -4.0f, 4.0f, 3.0f));
 
+	// Magnitudes that do not fit in a 32-bit integer
+	hlslpp_check(eq(round(float4(3000000000.0f, -3000000000.0f, 5000000000.0f, -2.75f)), 3000000000.0f, -3000000000.0f, 5000000000.0f, -3.0f));
+
 	float1 vround_swiz_1 = round(vfoo1.r);	  hlslpp_check(eq(vround_swiz_1, round_f(vfoo1.r)));
 	float2 vround_swiz_2 = round(vfoo2.gr);	  hlslpp_check(eq(vround_swiz_2, round_f(vfoo2.g), round_f(vfoo2.r)));
 	float3 vround_swiz_3 = round(vfoo3.yyx);  hlslpp_check(eq(vround_swiz_3, round_f(vfoo3.y), round_f(vfoo3.y), round_f(vfoo3.x)));
