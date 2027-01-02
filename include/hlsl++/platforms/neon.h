@@ -966,7 +966,7 @@ hlslpp_inline float64x2_t vrsqrtq_f64(float64x2_t x)
 #define _hlslpp_trunc_pd(x)						vrndq_f64((x))
 #define _hlslpp_floor_pd(x)						vrndmq_f64((x))
 #define _hlslpp_ceil_pd(x)						vrndpq_f64((x))
-#define _hlslpp_round_pd(x)						vrndq_f64((x))
+#define _hlslpp_round_pd(x)						vrndnq_f64((x))
 
 #define _hlslpp_frac_pd(x)						vsubq_f64((x), vrndmq_f64(x))
 
