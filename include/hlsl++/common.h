@@ -203,7 +203,7 @@ hlslpp_module_export namespace hlslpp
 #endif
 
 #if !defined(_hlslpp256_copysign_ps)
-	#define _hlslpp256_copysign_ps(from, to)	_hlslpp256_or_ps(_hlslpp256_and_ps((from), _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x80000000))), _hlslpp256_andnot_ps((to), _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x80000000))))
+	#define _hlslpp256_copysign_ps(from, to)	_hlslpp256_or_ps(_hlslpp256_and_ps((from), _hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x80000000))), _hlslpp256_andnot_ps(_hlslpp256_castsi256_ps(_hlslpp256_set1_epi32(0x80000000)), (to)))
 #endif
 
 	#define _hlslpp256_cmpneq1_ps(val1, val2)	_hlslpp256_and_ps(_hlslpp256_cmpneq_ps((val1), (val2)), _hlslpp256_set1_ps(1.0f))
@@ -231,7 +231,7 @@ hlslpp_module_export namespace hlslpp
 	#endif
 
 	#if !defined(_hlslpp_copysign_pd)
-		#define _hlslpp_copysign_pd(from, to)	_hlslpp_or_pd(_hlslpp_and_pd((from), _hlslpp_set1_pd(-0.0f)), _hlslpp_andnot_pd((to), _hlslpp_set1_pd(-0.0f)))
+		#define _hlslpp_copysign_pd(from, to)	_hlslpp_or_pd(_hlslpp_and_pd((from), _hlslpp_set1_pd(-0.0f)), _hlslpp_andnot_pd(_hlslpp_set1_pd(-0.0f), (to)))
 	#endif
 
 	#if !defined(_hlslpp256_sign_pd)
@@ -239,7 +239,7 @@ hlslpp_module_export namespace hlslpp
 	#endif
 
 	#if !defined(_hlslpp256_copysign_pd)
-		#define _hlslpp256_copysign_pd(from, to)	_hlslpp256_or_pd(_hlslpp256_and_pd((from), _hlslpp256_set1_pd(-0.0f)), _hlslpp256_andnot_pd((to), _hlslpp256_set1_pd(-0.0f)))
+		#define _hlslpp256_copysign_pd(from, to)	_hlslpp256_or_pd(_hlslpp256_and_pd((from), _hlslpp256_set1_pd(-0.0f)), _hlslpp256_andnot_pd(_hlslpp256_set1_pd(-0.0f), (to)))
 	#endif
 
 #endif

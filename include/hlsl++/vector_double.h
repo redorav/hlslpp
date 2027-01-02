@@ -802,7 +802,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 #if defined(HLSLPP_SIMD_REGISTER_256)
 		return double3(_hlslpp256_copysign_pd(from.vec, to.vec));
 #else
-		return double3(_hlslpp_copysign_pd(from.vec0, to.vec0), _hlslpp_copysign_pd(from.vec0, to.vec1));
+		return double3(_hlslpp_copysign_pd(from.vec0, to.vec0), _hlslpp_copysign_pd(from.vec1, to.vec1));
 #endif
 	}
 
@@ -811,7 +811,7 @@ HLSLPP_WARNING_IMPLICIT_CONSTRUCTOR_END
 #if defined(HLSLPP_SIMD_REGISTER_256)
 		return double4(_hlslpp256_copysign_pd(from.vec, to.vec));
 #else
-		return double4(_hlslpp_copysign_pd(from.vec0, to.vec0), _hlslpp_copysign_pd(from.vec0, to.vec1));
+		return double4(_hlslpp_copysign_pd(from.vec0, to.vec0), _hlslpp_copysign_pd(from.vec1, to.vec1));
 #endif
 	}
 

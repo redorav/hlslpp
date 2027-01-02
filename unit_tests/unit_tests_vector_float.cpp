@@ -1209,6 +1209,8 @@ void RunUnitTestsVectorFloat()
 
 	float8 vclamp8 = clamp(vfoo8, vbar8, vbaz8); hlslpp_unit_unused(vclamp8);
 
+	hlslpp_check(eq(copysign(float8(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, 1.0f, -1.0f), float8(1.5f, -2.5f, -3.5f, 4.5f, -5.5f, 6.5f, 7.5f, -8.5f)), -1.5f, 2.5f, -3.5f, 4.5f, 5.5f, -6.5f, 7.5f, -8.5f));
+
 	float8 vcos8 = cos(vfoo8); hlslpp_unit_unused(vcos8);
 
 	float8 vcosh8 = cosh(vfoo8); hlslpp_unit_unused(vcosh8);
