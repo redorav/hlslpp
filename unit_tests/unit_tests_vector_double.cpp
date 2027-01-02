@@ -484,6 +484,11 @@ void RunUnitTestsVectorDouble()
 		double3 vradians_swiz_3 = radians(dvfoo3.bgr);  hlslpp_unit_unused(vradians_swiz_3);
 		double4 vradians_swiz_4 = radians(dvfoo4.yyxw); hlslpp_unit_unused(vradians_swiz_4);
 
+		hlslpp_check(eq(round(double1(1.7)), 2.0));
+		hlslpp_check(eq(round(double2(-1.7, 1.2)), -2.0, 1.0));
+		hlslpp_check(eq(round(double3(1.5, 2.5, -2.7)), 2.0, 2.0, -3.0));
+		hlslpp_check(eq(round(double4(-1.5, -2.5, 3.7, -3.2)), -2.0, -2.0, 4.0, -3.0));
+
 		double1 dvselect1 = select(dvbaz1, dvfoo1, dvbar1);	hlslpp_check(eq(dvselect1, dvbaz1.x != 0.0 ? dvfoo1.x : dvbar1.x));
 		double2 dvselect2 = select(dvbaz2, dvfoo2, dvbar2);	hlslpp_check(eq(dvselect2, dvbaz2.x != 0.0 ? dvfoo2.x : dvbar2.x, dvbaz2.y != 0.0 ? dvfoo2.y : dvbar2.y));
 		double3 dvselect3 = select(dvbaz3, dvfoo3, dvbar3);	hlslpp_check(eq(dvselect3, dvbaz3.x != 0.0 ? dvfoo3.x : dvbar3.x, dvbaz3.y != 0.0 ? dvfoo3.y : dvbar3.y, dvbaz3.z != 0.0 ? dvfoo3.z : dvbar3.z));
