@@ -414,6 +414,11 @@ void RunUnitTestsVectorDouble()
 		double3 dvceil_swiz_3 = ceil(dvfoo3.rrg);		hlslpp_check(eq(dvceil_swiz_3, ceil((double)dvfoo3.r), ceil((double)dvfoo3.r), ceil((double)dvfoo3.g)));
 		double4 dvceil_swiz_4 = ceil(dvfoo4.yzwx);		hlslpp_check(eq(dvceil_swiz_4, ceil((double)dvfoo4.y), ceil((double)dvfoo4.z), ceil((double)dvfoo4.w), ceil((double)dvfoo4.x)));
 
+		hlslpp_check(eq(copysign(double1(-1.0), double1(2.5)), -2.5));
+		hlslpp_check(eq(copysign(double2(-1.0, 1.0), double2(2.5, -3.5)), -2.5, 3.5));
+		hlslpp_check(eq(copysign(double3(-1.0, 1.0, 1.0), double3(2.5, -3.5, -4.5)), -2.5, 3.5, 4.5));
+		hlslpp_check(eq(copysign(double4(-1.0, 1.0, 1.0, -1.0), double4(2.5, -3.5, -4.5, 5.5)), -2.5, 3.5, 4.5, -5.5));
+
 		double3 dvcross3 = cross(dvfoo3, dvbar3);       hlslpp_unit_unused(dvcross3);
 
 		double1 dvdegrees1 = degrees(dvfoo1); hlslpp_unit_unused(dvdegrees1);
